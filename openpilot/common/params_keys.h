@@ -122,6 +122,7 @@ inline static std::unordered_map<std::string, ParamKeyAttributes> keys = {
     {"RecordAudio", {PERSISTENT, BOOL}},
     {"RecordFront", {PERSISTENT, BOOL}},
     {"RecordFrontLock", {PERSISTENT, BOOL}},  // for the internal fleet
+    {"ReverseGearDebounce", {PERSISTENT, BOOL, "0"}},
     {"SecOCKey", {PERSISTENT | DONT_LOG, STRING}},
     {"Notifications", {PERSISTENT, JSON}},
     {"ShowDebugInfo", {PERSISTENT, BOOL}},
