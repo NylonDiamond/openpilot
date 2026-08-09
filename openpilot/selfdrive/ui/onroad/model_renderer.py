@@ -43,6 +43,10 @@ class ModelRenderer(Widget):
 
   def __init__(self):
     super().__init__()
+    # the filter starts green, so a drive that begins not steering would fade from green to
+    # white over the first second. snap to the real value instead the first time we draw.
+    self._blend_snap = True
+    ui_state.add_offroad_transition_callback(self._snap_blend)
     self._lane_line_probs = np.zeros(4, dtype=np.float32)
     self._road_edge_stds = np.zeros(2, dtype=np.float32)
     self._lead_vehicles = [LeadVehicle(), LeadVehicle()]
@@ -265,6 +269,9 @@ class ModelRenderer(Widget):
       color = rl.Color(255, 0, 0, int(alpha * 255))
       draw_polygon(self._rect, road_edge.projected_points, color)
 
+  def _snap_blend(self) -> None:
+    self._blend_snap = True
+
   def _path_steering(self) -> bool:
     """Whether the stock path keeps its green, for the Color Path By Steering setting.
 
@@ -275,7 +282,12 @@ class ModelRenderer(Widget):
     return not ui_state.engagement_path_color or ui_state.sm['carControl'].latActive
 
   def _stock_path_gradient(self) -> Gradient:
-    self._steer_blend.update(float(self._path_steering()))
+    steering = float(self._path_steering())
+    if self._blend_snap:
+      self._steer_blend.x = steering
+      self._blend_snap = False
+    else:
+      self._steer_blend.update(steering)
     t = round(self._steer_blend.x * 100) / 100
     if t >= 1.0:
       return STOCK_PATH_GRADIENT
