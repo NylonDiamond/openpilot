@@ -105,6 +105,7 @@ class SelfdriveD:
     self.chestnut_loading = self.params.get_bool("ChestnutLoading")
     self.chestnut_active = self.params.get("ChestnutActive")
     openpilot_enabled = self.params.get_bool("OpenpilotEnabledToggle")
+    self.car_events.reverse_gear_filter.enabled = self.params.get_bool("ReverseGearDebounce")
 
     # read this off the car we actually booted with rather than the param, so it cannot
     # disagree with how the panda was configured
@@ -590,6 +591,7 @@ class SelfdriveD:
       self.is_metric = self.params.get_bool("IsMetric")
       self.is_ldw_enabled = self.params.get_bool("IsLdwEnabled")
       self.disengage_on_accelerator = self.params.get_bool("DisengageOnAccelerator")
+      self.car_events.reverse_gear_filter.enabled = self.params.get_bool("ReverseGearDebounce")
       personality = self.params.get("LongitudinalPersonality", return_default=True)
       if personality != self._personality_param:
         self.personality = self._personality_param = personality
