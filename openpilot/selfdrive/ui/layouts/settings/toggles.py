@@ -76,6 +76,12 @@ DESCRIPTIONS = {
     "The path is normally green whenever the stock cruise owns the gas and brake, as it does on this car, " +
     "so without this it stays green whether or not anything is steering."
   ),
+  "WideCameraLowSpeed": tr_noop(
+    "Switch the driving screen to the wide angle camera below 22 mph (36 km/h), which shows far more of a junction " +
+    "than the narrow camera can. It switches back above 34 mph (54 km/h). " +
+    "This only changes the picture on screen. The driving model reads both cameras at every speed either way. " +
+    "openpilot normally does this only when it controls the gas and brake, which it never does on this car."
+  ),
   "AlwaysOnDM": tr_noop("Enable driver monitoring even when openpilot is not engaged."),
   'RecordFront': tr_noop("Upload data from the cabin camera and help improve the driver monitoring algorithm."),
   "IsMetric": tr_noop("Display speed in km/h instead of mph."),
@@ -143,6 +149,12 @@ class TogglesLayout(Widget):
       "EngagementPathColor": (
         lambda: tr("Color Path By Steering"),
         DESCRIPTIONS["EngagementPathColor"],
+        "road.png",
+        False,
+      ),
+      "WideCameraLowSpeed": (
+        lambda: tr("Wide Camera At Low Speed"),
+        DESCRIPTIONS["WideCameraLowSpeed"],
         "road.png",
         False,
       ),
