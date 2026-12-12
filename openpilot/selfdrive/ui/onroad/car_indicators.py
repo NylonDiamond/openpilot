@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-import pyray as rl
+import raylib_nb as rl
 
 from openpilot.common.filter_simple import FirstOrderFilter
 from openpilot.selfdrive.ui.ui_state import ui_state
@@ -103,7 +103,7 @@ class CarIndicators(Widget):
 
   def _update_state(self) -> None:
     sm = ui_state.sm
-    if sm.recv_frame["carState"] < ui_state.started_frame:
+    if not ui_state.received_since_started("carState"):
       self._left = False
       self._right = False
       self._brake = 0.0

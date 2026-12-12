@@ -13,7 +13,7 @@ is bolted to.
 import math
 import time
 
-import pyray as rl
+import raylib_nb as rl
 
 from openpilot.cereal import log, messaging
 from openpilot.common.params import Params

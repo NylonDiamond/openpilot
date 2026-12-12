@@ -9,7 +9,7 @@ full explanation on screen, which is the same text the settings menu carries.
 import math
 from collections.abc import Callable
 
-import pyray as rl
+import raylib_nb as rl
 
 from openpilot.common.params import Params
 from openpilot.selfdrive.controls.lib.blinker_pause import ANY_SPEED_MPH, BLINKER_PAUSE_SPEEDS_MPH
@@ -340,7 +340,7 @@ class DropdownList(Widget):
   def _handle_mouse_release(self, mouse_pos: MousePos) -> None:
     panel = self._panel_rect()
     for i in range(len(self._texts)):
-      if rl.check_collision_point_rec(mouse_pos, self._option_rect(panel, i)):
+      if rl.check_collision_point_rec(rl.Vector2(mouse_pos.x, mouse_pos.y), self._option_rect(panel, i)):
         self._on_select(i)
         return
     self._on_close()
@@ -454,7 +454,7 @@ class SettingsTabs(Widget):
 
   def _handle_mouse_release(self, mouse_pos: MousePos) -> None:
     for i in range(len(self._labels)):
-      if rl.check_collision_point_rec(mouse_pos, self._pill_rect(i)):
+      if rl.check_collision_point_rec(rl.Vector2(mouse_pos.x, mouse_pos.y), self._pill_rect(i)):
         if i != self._selected:
           self._selected = i
           self._on_select(i)
@@ -682,7 +682,7 @@ class SettingsGrid(Widget):
       return
 
     for param, label_rect in self._label_rects.items():
-      if param in DESCRIPTIONS and rl.check_collision_point_rec(mouse_pos, label_rect):
+      if param in DESCRIPTIONS and rl.check_collision_point_rec(rl.Vector2(mouse_pos.x, mouse_pos.y), label_rect):
         self._open_info(param)
         return
 
