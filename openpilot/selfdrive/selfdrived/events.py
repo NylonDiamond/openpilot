@@ -683,6 +683,16 @@ EVENTS: dict[int, dict[str, Alert | AlertCallbackType]] = {
       Priority.LOW, VisualAlert.none, AudibleAlert.prompt, .1),
   },
 
+  # an automatic lane change held back because the model sees the edge of the road on that side.
+  # the second line matters: unlike the blind spot, a nudge still goes, so say so
+  EventName.laneChangeEdgeBlocked: {
+    ET.WARNING: Alert(
+      "Road Edge Detected",
+      "Nudge the wheel to change lanes anyway",
+      AlertStatus.userPrompt, AlertSize.mid,
+      Priority.LOW, VisualAlert.none, AudibleAlert.none, .1),
+  },
+
   EventName.laneChange: {
     ET.WARNING: Alert(
       "Changing Lanes",

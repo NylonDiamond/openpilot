@@ -23,6 +23,8 @@ ROWS_PER_COLUMN = math.ceil((len(ALL_PARAMS) + 1) / PANEL_COLUMNS)
 HEADER_HEIGHT = 66
 PANEL_PADDING = 28
 PANEL_INSET = 30
+# the tallest a row gets. past ten rows that no longer fits the screen, so rows shrink to fit
+# rather than the panel running off the bottom
 ROW_HEIGHT = 92
 
 BUTTON_RADIUS = 46
@@ -116,7 +118,10 @@ class DebugPanel(Widget):
       self._grid.close_popup()
 
   def _update_layout_rects(self) -> None:
-    height = ROWS_PER_COLUMN * ROW_HEIGHT + HEADER_HEIGHT + 2 * PANEL_PADDING
+    room = self._rect.height - 2 * PANEL_INSET - HEADER_HEIGHT - 2 * PANEL_PADDING
+    row_height = min(ROW_HEIGHT, room / ROWS_PER_COLUMN)
+    self._grid.set_row_height(row_height)
+    height = ROWS_PER_COLUMN * row_height + HEADER_HEIGHT + 2 * PANEL_PADDING
     self._panel_rect = rl.Rectangle(
       self._rect.x + PANEL_INSET,
       self._rect.y + (self._rect.height - height) / 2,
@@ -132,7 +137,7 @@ class DebugPanel(Widget):
 
     # the button parks in the empty last slot of the right column, so it never moves when the
     # panel opens and a second tap in the same place closes it again
-    row_center_y = self._grid_rect.y + (ROWS_PER_COLUMN - 1) * ROW_HEIGHT + ROW_HEIGHT / 2
+    row_center_y = self._grid_rect.y + (ROWS_PER_COLUMN - 1) * row_height + row_height / 2
     self._button.set_rect(rl.Rectangle(
       self._grid_rect.x + self._grid_rect.width - 2 * BUTTON_RADIUS,
       row_center_y - BUTTON_RADIUS,

@@ -152,6 +152,16 @@ DESCRIPTIONS = {
     "a setting against the piece of road that raised the question. " +
     "Turn it off to get the corner of the screen back once the testing is done."
   ),
+  "LaneChangeEdgeBlock": tr_noop(
+    "Hold back an automatic lane change while the driving model sees the edge of the road, rather than another lane, " +
+    "on the side you signal. Nudging the wheel still changes lanes, since the edge is a guess from the camera. " +
+    "Above 20 mph (32 km/h), and only with automatic lane change on."
+  ),
+  "ShowSteeringArc": tr_noop(
+    "Show an arc along the bottom of the driving screen that grows toward the side openpilot is steering, " +
+    "by how much of the car's steering limit it is using. It turns orange close to the limit, " +
+    "which is where a curve may need your hands."
+  ),
   "ShowTurnSignals": tr_noop(
     "Show an arrow either side of your speed while a turn signal is on. " +
     "The stock driving screen has no turn signal readout at all, so nothing there says the signal is still running."
@@ -247,6 +257,12 @@ class TogglesLayout(Widget):
         "warning.png",
         False,
       ),
+      "LaneChangeEdgeBlock": (
+        lambda: tr("Block Lane Change At Road Edge"),
+        DESCRIPTIONS["LaneChangeEdgeBlock"],
+        "warning.png",
+        False,
+      ),
       "ShowLeadIndicator": (
         lambda: tr("Show Lead Car Marker"),
         DESCRIPTIONS["ShowLeadIndicator"],
@@ -294,6 +310,12 @@ class TogglesLayout(Widget):
       "ShowSteeringOnly": (
         lambda: tr("Show Steering Only Badge"),
         DESCRIPTIONS["ShowSteeringOnly"],
+        "chffr_wheel.png",
+        False,
+      ),
+      "ShowSteeringArc": (
+        lambda: tr("Show Steering Arc"),
+        DESCRIPTIONS["ShowSteeringArc"],
         "chffr_wheel.png",
         False,
       ),

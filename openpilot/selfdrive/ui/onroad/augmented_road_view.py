@@ -7,6 +7,7 @@ from openpilot.selfdrive.ui.ui_state import ui_state, UIStatus
 from openpilot.selfdrive.ui.onroad.alert_renderer import AlertRenderer
 from openpilot.selfdrive.ui.onroad.car_indicators import CarIndicators
 from openpilot.selfdrive.ui.onroad.confidence_ball import ConfidenceBall
+from openpilot.selfdrive.ui.onroad.steering_arc import SteeringArc
 from openpilot.selfdrive.ui.onroad.debug_panel import DebugPanel
 from openpilot.selfdrive.ui.onroad.driver_state import DriverStateRenderer
 from openpilot.selfdrive.ui.onroad.hud_renderer import HudRenderer
@@ -52,6 +53,7 @@ class AugmentedRoadView(CameraView):
     self.driver_state_renderer = DriverStateRenderer()
     self.car_indicators = CarIndicators()
     self.confidence_ball = ConfidenceBall()
+    self.steering_arc = SteeringArc()
     self.debug_panel = DebugPanel()
 
   def _render(self, rect):
@@ -87,6 +89,9 @@ class AugmentedRoadView(CameraView):
     # Draw all UI overlays
     self.model_renderer.render(self._content_rect)
     self._hud_renderer.render(self._content_rect)
+    # under the alerts, which come up from the same bottom edge and matter more
+    if ui_state.show_steering_arc:
+      self.steering_arc.render(self._content_rect)
     self.alert_renderer.render(self._content_rect)
     self.driver_state_renderer.render(self._content_rect)
 

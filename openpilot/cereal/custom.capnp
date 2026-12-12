@@ -10,7 +10,14 @@ $Cxx.namespace("cereal");
 # DO rename the structs
 # DON'T change the identifier (e.g. @0x81c2f05a394cf4af)
 
-struct CustomReserved0 @0x81c2f05a394cf4af {
+# published by modeld next to every modelV2. what the fork's own additions to the model loop
+# decided this frame, for selfdrived's alerts and the UI to read
+struct LaneAssist @0x81c2f05a394cf4af {
+  # the road edge check, see controls/lib/road_edge.py
+  leftEdgeDetected @0 :Bool;
+  rightEdgeDetected @1 :Bool;
+  # an automatic lane change is waiting on an edge on the signalled side right now
+  laneChangeEdgeBlocked @2 :Bool;
 }
 
 struct CustomReserved1 @0xaedffd8f31e7b55d {
