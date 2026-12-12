@@ -37,6 +37,7 @@ PANEL_BORDER = rl.Color(255, 255, 255, 60)
 SCRIM = rl.Color(0, 0, 0, 140)
 HEADER_COLOR = rl.Color(255, 255, 255, 255)
 HINT_COLOR = rl.Color(140, 140, 140, 255)
+READOUT_COLOR = rl.Color(0, 200, 255, 255)
 BUTTON_BG = rl.Color(0, 0, 0, 166)
 BUTTON_GLYPH = rl.Color(255, 255, 255, 255)
 
@@ -178,10 +179,31 @@ class DebugPanel(Widget):
     y = self._panel_rect.y + PANEL_PADDING
     rl.draw_text_ex(self._font_bold, "DEBUG", rl.Vector2(x, y), HEADER_FONT_SIZE, 0, HEADER_COLOR)
 
+    # what the lane centering pull is doing right now, to judge it against the road under it
+    readout = self._center_pull_readout()
+    if readout:
+      readout_x = x + measure_text_cached(self._font_bold, "DEBUG", HEADER_FONT_SIZE).x + 48
+      rl.draw_text_ex(self._font_medium, readout, rl.Vector2(readout_x, y + 12), HINT_FONT_SIZE, 0, READOUT_COLOR)
+
     hint = "changes apply live, MADS needs a restart"
     hint_width = measure_text_cached(self._font_medium, hint, HINT_FONT_SIZE).x
     hint_x = self._panel_rect.x + self._panel_rect.width - PANEL_PADDING - hint_width
     rl.draw_text_ex(self._font_medium, hint, rl.Vector2(hint_x, y + 12), HINT_FONT_SIZE, 0, HINT_COLOR)
+
+  @staticmethod
+  def _center_pull_readout() -> str:
+    lane_assist = ui_state.sm['laneAssist']
+    if not lane_assist.blendfulEnabled:
+      return ""
+    # the added curvature as the sideways acceleration it asks for, which is what a driver feels
+    v_ego = ui_state.sm['carState'].vEgo
+    # in g, which keeps the text to characters every font here has. positive curvature is left
+    pull = lane_assist.blendfulCurvature * v_ego ** 2 / 9.81
+    side = "left" if pull > 0.0005 else "right" if pull < -0.0005 else ""
+    text = f"center pull  trust {lane_assist.blendfulTrust:.0%}  {abs(pull):.3f} g {side}".rstrip()
+    if lane_assist.blendfulGoingAround:
+      text += "  yielding"
+    return text
 
   def _handle_mouse_press(self, mouse_pos: MousePos) -> None:
     if self._open:

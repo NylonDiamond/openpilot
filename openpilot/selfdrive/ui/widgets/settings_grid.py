@@ -104,6 +104,7 @@ BOOL_SETTINGS = (
   ("ReverseGearDebounce", "Ignore reverse", False),
   ("IsLdwEnabled", "Lane departure warn", False),
   ("LeadDepartAlert", "Lead departing", False),
+  ("Blendful", "Center pull", False),
   ("LaneChangeEdgeBlock", "Road edge block", False),
   ("ShowLeadIndicator", "Lead marker", False),
   ("EngagementPathColor", "Path color by steer", False),
@@ -143,7 +144,7 @@ DRIVING_PARAMS = (
   # one column for what a turn signal reaches: automatic lane change with the edge block that only
   # works with it, then the pause speed and the resume delay it gates
   "AutoLaneChangeTimer", "LaneChangeEdgeBlock", "BlinkerPauseSpeed", "BlinkerPauseDelay",
-  "LanePosition", "AlwaysOnDM", "DisengageOnAccelerator",
+  "LanePosition", "Blendful", "AlwaysOnDM", "DisengageOnAccelerator",
 )
 
 # what only changes what is on the screen. ShowDebugPanel is deliberately not here: it is the

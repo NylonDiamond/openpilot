@@ -18,6 +18,16 @@ struct LaneAssist @0x81c2f05a394cf4af {
   rightEdgeDetected @1 :Bool;
   # an automatic lane change is waiting on an edge on the signalled side right now
   laneChangeEdgeBlocked @2 :Bool;
+
+  # the lane centering nudge, see controls/lib/blendful.py
+  blendfulEnabled @3 :Bool;
+  blendfulCurvature @4 :Float32;  # 1/m, added to the model's own
+  blendfulTrust @5 :Float32;      # 0..1, how much of the fitted correction is being applied
+  blendfulLeftProb @6 :Float32;
+  blendfulRightProb @7 :Float32;
+  blendfulLaneWidth @8 :Float32;  # m
+  blendfulGoingAround @9 :Bool;   # the model is steering around something, so the nudge yields
+  modelCurvature @10 :Float32;    # 1/m, the model's own, before the nudge
 }
 
 struct CustomReserved1 @0xaedffd8f31e7b55d {
