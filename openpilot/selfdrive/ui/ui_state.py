@@ -116,6 +116,10 @@ class UIState:
     self.personality: log.LongitudinalPersonality = log.LongitudinalPersonality.standard
     self.has_longitudinal_control: bool = False
     self.personality_param: int = log.LongitudinalPersonality.standard
+    # onroad display settings. both only do anything on a car without openpilot longitudinal,
+    # where the stock UI spends these channels on state that can never change.
+    self.show_lead_indicator: bool = self.params.get_bool("ShowLeadIndicator")
+    self.engagement_path_color: bool = self.params.get_bool("EngagementPathColor")
     self.is_body: bool | None = False
     self.CP: car.CarParams | None = None
     self.light_sensor: float = -1.0
@@ -268,6 +272,8 @@ class UIState:
     self.personality_param = self.params.get("LongitudinalPersonality", return_default=True)
     self.navigation_enabled = self.params.get_bool("NavigationEnabled")
     self.nav_destination_set = self.params.get("NavDestination") is not None
+    self.show_lead_indicator = self.params.get_bool("ShowLeadIndicator")
+    self.engagement_path_color = self.params.get_bool("EngagementPathColor")
     self.chestnut_active = self.params.get("ChestnutActive")
     self.chestnut_loading = self.params.get_bool("ChestnutLoading")
     self.chestnut_alert = any(self.params.get(k) is not None for k, a in OFFROAD_ALERTS.items() if k.startswith("Offroad_Chestnut") and a["severity"] >= 0)
