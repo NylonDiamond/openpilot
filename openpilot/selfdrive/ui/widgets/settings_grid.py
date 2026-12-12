@@ -104,6 +104,7 @@ BOOL_SETTINGS = (
   ("ReverseGearDebounce", "Ignore reverse", False),
   ("IsLdwEnabled", "Lane departure warn", False),
   ("LeadDepartAlert", "Lead departing", False),
+  ("LaneChangeEdgeBlock", "Road edge block", False),
   ("ShowLeadIndicator", "Lead marker", False),
   ("EngagementPathColor", "Path color by steer", False),
   ("WideCameraLowSpeed", "Wide cam low speed", False),
@@ -112,6 +113,7 @@ BOOL_SETTINGS = (
   ("ShowBlindSpot", "Blind spot bars", False),
   ("ShowSteeringOnly", "Steering badge", False),
   ("ShowConfidenceBall", "Confidence ball", False),
+  ("ShowSteeringArc", "Steering arc", False),
   ("ShowHomeStatus", "Home status", False),
   ("AlwaysOnDM", "Always-on DM", False),
   ("DisengageOnAccelerator", "Disengage on gas", False),
@@ -138,8 +140,9 @@ CHOICE_SETTINGS = (
 # what changes how the car is steered and what it warns you about while driving
 DRIVING_PARAMS = (
   "MadsEnabled", "MadsMainSwitch", "IsLdwEnabled", "LeadDepartAlert",
-  # the pause speed decides whether the other two do anything, so all three stay in one column
-  "AutoLaneChangeTimer", "BlinkerPauseSpeed", "BlinkerPauseDelay",
+  # one column for what a turn signal reaches: automatic lane change with the edge block that only
+  # works with it, then the pause speed and the resume delay it gates
+  "AutoLaneChangeTimer", "LaneChangeEdgeBlock", "BlinkerPauseSpeed", "BlinkerPauseDelay",
   "LanePosition", "AlwaysOnDM", "DisengageOnAccelerator",
 )
 
@@ -151,7 +154,7 @@ DISPLAY_PARAMS = (
   "BrightnessLevel", "OnroadDimTimer", "OnroadDimLevel",
   "ShowTurnSignals", "ShowStockBrake", "ShowBlindSpot",
   "ShowSteeringOnly", "ShowLeadIndicator", "EngagementPathColor",
-  "ShowConfidenceBall", "WideCameraLowSpeed", "ShowHomeStatus",
+  "ShowConfidenceBall", "ShowSteeringArc", "WideCameraLowSpeed", "ShowHomeStatus",
 )
 
 # what is left: the car's own comfort features, and the odds and ends that fit nowhere else

@@ -22,13 +22,16 @@ class DesireHelper:
     # seconds to wait in preLaneChange before starting without a nudge, 0 disables
     self.auto_lane_change_delay = 0.0
     self.pre_lane_change_timer = 0.0
+    # an automatic lane change is waiting on a road edge on the signalled side, for the alert
+    self.edge_blocked = False
 
   @staticmethod
   def get_lane_change_direction(CS):
     return LaneChangeDirection.left if CS.leftBlinker else LaneChangeDirection.right
 
-  def update(self, carstate, lateral_active, lane_change_prob):
+  def update(self, carstate, lateral_active, lane_change_prob, left_edge=False, right_edge=False):
     v_ego = carstate.vEgo
+    self.edge_blocked = False
     one_blinker = carstate.leftBlinker != carstate.rightBlinker
     below_lane_change_speed = v_ego < LANE_CHANGE_SPEED_MIN
 
@@ -59,8 +62,15 @@ class DesireHelper:
         blindspot_detected = ((carstate.leftBlindspot and self.lane_change_direction == LaneChangeDirection.left) or
                               (carstate.rightBlindspot and self.lane_change_direction == LaneChangeDirection.right))
 
-        # only count down while the blindspot is clear, a car appearing there restarts the wait
-        if blindspot_detected:
+        # the model sees the road end on that side rather than another lane. unlike the blind
+        # spot this only holds back the automatic start: a nudge is the driver saying they have
+        # looked, and the edge is a guess from the camera
+        edge_detected = ((left_edge and self.lane_change_direction == LaneChangeDirection.left) or
+                         (right_edge and self.lane_change_direction == LaneChangeDirection.right))
+        self.edge_blocked = edge_detected and self.auto_lane_change_delay > 0
+
+        # only count down while the blindspot and the edge are clear, either appearing restarts the wait
+        if blindspot_detected or edge_detected:
           self.pre_lane_change_timer = 0.0
         else:
           self.pre_lane_change_timer += DT_MDL

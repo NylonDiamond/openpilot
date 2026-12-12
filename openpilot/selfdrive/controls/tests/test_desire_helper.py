@@ -27,9 +27,9 @@ class TestDesireHelper(unittest.TestCase):
   def setUp(self):
     self.DH = DesireHelper()
 
-  def step(self, carstate, steps=1, lateral_active=True):
+  def step(self, carstate, steps=1, lateral_active=True, left_edge=False, right_edge=False):
     for _ in range(steps):
-      self.DH.update(carstate, lateral_active, 0.0)
+      self.DH.update(carstate, lateral_active, 0.0, left_edge, right_edge)
     return self.DH.lane_change_state
 
   # nudge mode must behave exactly as it did before the setting existed
@@ -122,6 +122,54 @@ class TestDesireHelper(unittest.TestCase):
     self.step(make_carstate(left_blinker=True), steps=seconds_to_steps(1))
     self.assertEqual(self.step(make_carstate()), LaneChangeState.off)
 
+
+  # road edge
+
+  def test_edge_blocks_auto_lane_change(self):
+    self.DH.auto_lane_change_delay = 1.0
+    cs = make_carstate(left_blinker=True)
+    self.assertEqual(self.step(cs, steps=seconds_to_steps(5), left_edge=True), LaneChangeState.preLaneChange)
+    self.assertTrue(self.DH.edge_blocked)
+
+  def test_edge_resets_the_timer(self):
+    self.DH.auto_lane_change_delay = 1.0
+    cs = make_carstate(left_blinker=True)
+    self.step(cs, steps=seconds_to_steps(0.9))
+    self.step(cs, left_edge=True)
+    # the full delay applies again once the edge is gone
+    self.assertEqual(self.step(cs, steps=seconds_to_steps(0.5)), LaneChangeState.preLaneChange)
+    self.assertFalse(self.DH.edge_blocked)
+    self.assertEqual(self.step(cs, steps=seconds_to_steps(0.6)), LaneChangeState.laneChangeStarting)
+
+  def test_nudge_overrides_the_edge(self):
+    # unlike the blind spot: the edge is the camera's guess, a nudge is the driver's decision
+    for delay in (0.0, 1.0):
+      with self.subTest(delay=delay):
+        self.DH = DesireHelper()
+        self.DH.auto_lane_change_delay = delay
+        self.step(make_carstate(left_blinker=True), left_edge=True)
+        nudged = make_carstate(left_blinker=True, steering_pressed=True, steering_torque=1.0)
+        self.assertEqual(self.step(nudged, left_edge=True), LaneChangeState.laneChangeStarting)
+
+  def test_edge_on_the_other_side_is_ignored(self):
+    self.DH.auto_lane_change_delay = 1.0
+    cs = make_carstate(left_blinker=True)
+    self.assertEqual(self.step(cs, steps=seconds_to_steps(1.5), right_edge=True), LaneChangeState.laneChangeStarting)
+    self.assertFalse(self.DH.edge_blocked)
+
+  def test_edge_is_not_reported_as_blocking_in_nudge_mode(self):
+    # nothing automatic to hold back, so the alert would be a lie
+    self.DH.auto_lane_change_delay = 0.0
+    cs = make_carstate(left_blinker=True)
+    self.assertEqual(self.step(cs, steps=seconds_to_steps(2), left_edge=True), LaneChangeState.preLaneChange)
+    self.assertFalse(self.DH.edge_blocked)
+
+  def test_edge_blocked_clears_with_the_blinker(self):
+    self.DH.auto_lane_change_delay = 1.0
+    self.step(make_carstate(left_blinker=True), steps=10, left_edge=True)
+    self.assertTrue(self.DH.edge_blocked)
+    self.step(make_carstate(), left_edge=True)
+    self.assertFalse(self.DH.edge_blocked)
 
 if __name__ == "__main__":
   unittest.main()

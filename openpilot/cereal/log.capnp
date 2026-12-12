@@ -134,6 +134,7 @@ struct OnroadEvent @0xc4fa6047f024e718 {
     curveAdvisory @107;
     wrongGearStopped @108;
     leadDeparting @109;
+    laneChangeEdgeBlocked @110;
 
     lowBatteryDEPRECATED @40;
     soundsUnavailableDEPRECATED @47;
@@ -2657,7 +2658,7 @@ struct Event {
     # DO change the name of the field and struct
     # DON'T change the ID (e.g. @107)
     # DON'T change which struct it points to
-    customReserved0 @107 :Custom.CustomReserved0;
+    laneAssist @107 :Custom.LaneAssist;
     customReserved1 @108 :Custom.CustomReserved1;
     customReserved2 @109 :Custom.CustomReserved2;
     customReserved3 @110 :Custom.CustomReserved3;
