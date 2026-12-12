@@ -2,8 +2,10 @@ import colorsys
 import numpy as np
 import raylib_nb as rl
 from dataclasses import dataclass, field
+from openpilot.common.filter_simple import FirstOrderFilter
 from openpilot.selfdrive.locationd.calibrationd import HEIGHT_INIT
 from openpilot.selfdrive.ui.ui_state import ui_state
+from openpilot.system.ui.lib.application import gui_app
 from openpilot.system.ui.lib.polygon import draw_polygon, Gradient
 from openpilot.system.ui.widgets import Widget
 
@@ -17,6 +19,9 @@ STOCK_PATH_GRADIENT = Gradient(
   colors=[rl.Color(13, 248, 122, 102), rl.Color(114, 255, 92, 89), rl.Color(114, 255, 92, 0)],
   stops=[0.0, 0.5, 1.0],
 )
+
+# what the stock path fades to while openpilot is not steering, with Color Path By Steering on
+NO_STEER_PATH_COLORS = [rl.Color(242, 242, 242, 102), rl.Color(242, 242, 242, 89), rl.Color(242, 242, 242, 0)]
 
 
 @dataclass
@@ -42,6 +47,7 @@ class ModelRenderer(Widget):
     self._road_edge_stds = np.zeros(2, dtype=np.float32)
     self._lead_vehicles = [LeadVehicle(), LeadVehicle()]
     self._path_offset_z = HEIGHT_INIT[0]
+    self._steer_blend = FirstOrderFilter(1.0, 0.25, 1 / gui_app.target_fps)
 
     # Initialize ModelPoints objects
     self._path = ModelPoints()
@@ -87,7 +93,11 @@ class ModelRenderer(Widget):
     model = sm['modelV2']
     radar_state = sm['radarState'] if sm.valid['radarState'] else None
     lead_one = radar_state.leadOne if radar_state else None
-    render_lead_indicator = ui_state.has_longitudinal_control and radar_state is not None
+    # without openpilot longitudinal the lead is still tracked, radard just derives it from
+    # modelV2.leadsV3 instead of a radar. worth drawing anyway: it shows what the stock ADAS
+    # is most likely following, and shows it dropping the lead before the car reacts.
+    show_lead = ui_state.has_longitudinal_control or ui_state.show_lead_indicator
+    render_lead_indicator = show_lead and radar_state is not None
 
     # Update model data when needed
     model_updated = sm.updated['modelV2']
@@ -255,12 +265,30 @@ class ModelRenderer(Widget):
       color = rl.Color(255, 0, 0, int(alpha * 255))
       draw_polygon(self._rect, road_edge.projected_points, color)
 
+  def _path_steering(self) -> bool:
+    """Whether the stock path keeps its green, for the Color Path By Steering setting.
+
+    Without openpilot longitudinal the stock path is green whether or not anything is steering.
+    Where the driver has asked for it, spend that color on lateral engagement instead, which is
+    the thing MADS makes ambiguous: green means openpilot is steering, white means it is not.
+    """
+    return not ui_state.engagement_path_color or ui_state.sm['carControl'].latActive
+
+  def _stock_path_gradient(self) -> Gradient:
+    self._steer_blend.update(float(self._path_steering()))
+    t = round(self._steer_blend.x * 100) / 100
+    if t >= 1.0:
+      return STOCK_PATH_GRADIENT
+    colors = [rl.Color(int(w.r + (g.r - w.r) * t), int(w.g + (g.g - w.g) * t), int(w.b + (g.b - w.b) * t), int(w.a + (g.a - w.a) * t))
+              for w, g in zip(NO_STEER_PATH_COLORS, STOCK_PATH_GRADIENT.colors, strict=True)]
+    return Gradient(start=STOCK_PATH_GRADIENT.start, end=STOCK_PATH_GRADIENT.end, colors=colors, stops=STOCK_PATH_GRADIENT.stops)
+
   def _draw_path(self):
     if not self._path.projected_points.size:
       return
 
     if not ui_state.has_longitudinal_control:
-      draw_polygon(self._rect, self._path.projected_points, gradient=STOCK_PATH_GRADIENT)
+      draw_polygon(self._rect, self._path.projected_points, gradient=self._stock_path_gradient())
     elif len(self._path_gradient.colors) > 1:
       draw_polygon(self._rect, self._path.projected_points, gradient=self._path_gradient)
     else:
