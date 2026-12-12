@@ -152,6 +152,13 @@ DESCRIPTIONS = {
     "a setting against the piece of road that raised the question. " +
     "Turn it off to get the corner of the screen back once the testing is done."
   ),
+  "Blendful": tr_noop(
+    "Add a gentle pull toward the center of the lane on top of the driving model's own steering, " +
+    "stronger when both lane lines are clear and gone when they are not. It lets go while the model is steering around " +
+    "something, during lane changes and while the turn signal pause is holding steering off. " +
+    "A thin blue line on the driving screen marks the center it is pulling toward. " +
+    "This is an early feature, adapted from sunnypilot, so judge it on familiar roads first."
+  ),
   "LaneChangeEdgeBlock": tr_noop(
     "Hold back an automatic lane change while the driving model sees the edge of the road, rather than another lane, " +
     "on the side you signal. Nudging the wheel still changes lanes, since the edge is a guess from the camera. " +
@@ -255,6 +262,12 @@ class TogglesLayout(Widget):
         lambda: tr("Enable Lane Departure Warnings"),
         DESCRIPTIONS["IsLdwEnabled"],
         "warning.png",
+        False,
+      ),
+      "Blendful": (
+        lambda: tr("Pull Toward Lane Center"),
+        DESCRIPTIONS["Blendful"],
+        "chffr_wheel.png",
         False,
       ),
       "LaneChangeEdgeBlock": (

@@ -4,6 +4,7 @@ import raylib_nb as rl
 from dataclasses import dataclass, field
 from openpilot.common.filter_simple import FirstOrderFilter
 from openpilot.selfdrive.locationd.calibrationd import HEIGHT_INIT
+from openpilot.selfdrive.ui.onroad.blendful_line import BlendfulLine
 from openpilot.selfdrive.ui.ui_state import ui_state
 from openpilot.system.ui.lib.application import gui_app
 from openpilot.system.ui.lib.polygon import draw_polygon, Gradient
@@ -63,6 +64,7 @@ class ModelRenderer(Widget):
     self._car_space_transform = np.zeros((3, 3), dtype=np.float32)
     self._transform_dirty = True
     self._clip_region = rl.Rectangle(0, 0, 0, 0)
+    self._blendful_line = BlendfulLine()
 
     self._path_gradient = Gradient(
       start=(0.0, 1.0),  # Bottom of path
@@ -121,6 +123,8 @@ class ModelRenderer(Widget):
     # Draw elements
     self._draw_lane_lines()
     self._draw_path()
+    # over the path, which would otherwise tint it green
+    self._blendful_line.draw(self._rect)
 
     if render_lead_indicator and radar_state:
       self._draw_lead_indicator()
@@ -169,6 +173,8 @@ class ModelRenderer(Widget):
     # Update road edges using raw points
     for road_edge in self._road_edges:
       road_edge.projected_points = self._map_line_to_polygon(road_edge.raw_points, self.ROAD_EDGE_WIDTH, 0.0, max_idx, max_distance)
+
+    self._blendful_line.update(self, max_idx, max_distance)
 
     # Update path using raw points
     if lead and lead.present:

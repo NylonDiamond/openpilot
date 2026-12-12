@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, cast
 import base64
 import ctypes
 import gc
-from functools import cached_property
+from functools import cached_property, partial
 import os
 os.environ['GMMU'] = '0' # for chestnut fast loading, noop for qcom
 os.environ.setdefault('AM_POWER_LIMIT', '100')
@@ -39,6 +39,7 @@ from openpilot.system.camerad.cameras.nv12_info import get_nv12_info
 from openpilot.common.transformations.model import get_warp_matrix, medmodel_intrinsics, sbigmodel_intrinsics
 from openpilot.selfdrive.controls.lib.desire_helper import DesireHelper
 from openpilot.selfdrive.controls.lib.lane_position import LanePosition, DEFAULT_CAMERA_HEIGHT
+from openpilot.selfdrive.controls.lib.blendful import Blendful
 from openpilot.selfdrive.controls.lib.road_edge import RoadEdgeDetector
 from openpilot.selfdrive.controls.lib.drive_helpers import get_accel_from_plan, should_stop, smooth_value, get_curvature_from_plan
 from openpilot.selfdrive.modeld.parse_model_outputs import Parser
@@ -55,7 +56,8 @@ BIG_MODEL_TIMEOUT = 60
 
 
 def get_action_from_model(model_output: dict[str, np.ndarray], prev_action: log.ModelDataV2.Action,
-                          lat_action_t: float, long_action_t: float, v_ego: float) -> log.ModelDataV2.Action:
+                          lat_action_t: float, long_action_t: float, v_ego: float,
+                          lat_nudge: Callable[[float], float] | None = None) -> log.ModelDataV2.Action:
   if 'action' not in model_output:
     plan = model_output['plan'][0]
     desired_accel = get_accel_from_plan(plan[:,Plan.VELOCITY][:,0],
@@ -70,6 +72,9 @@ def get_action_from_model(model_output: dict[str, np.ndarray], prev_action: log.
   else:
     desired_accel = model_output['action'][0,1]
     desired_curvature = model_output['action'][0,0] / (max(2.5, v_ego))**2
+  # the lane centering nudge, given the model's own curvature and returning what to add to it
+  if lat_nudge is not None:
+    desired_curvature += lat_nudge(desired_curvature)
   stop = should_stop(v_ego, desired_accel)
   desired_accel = smooth_value(desired_accel, prev_action.desiredAcceleration, LONG_SMOOTH_SECONDS)
   if v_ego > MIN_LAT_CONTROL_SPEED:
@@ -360,7 +365,9 @@ def main(demo=False):
 
   DH = DesireHelper()
   LP = LanePosition()
+  blendful = Blendful()
   road_edge = RoadEdgeDetector()
+  blendful_enabled = params.get_bool("Blendful")
   road_edge.enabled = params.get_bool("LaneChangeEdgeBlock")
 
   while True:
@@ -476,7 +483,12 @@ def main(demo=False):
 
       if not sm['carControl'].latActive:
         prev_action.desiredCurvature = sm['controlsState'].curvature
-      action = get_action_from_model(model_output, prev_action, lat_action_t, long_action_t, v_ego)
+      # only while openpilot is actually steering and not changing lanes. latActive also covers
+      # the turn signal pause, so the nudge cannot build up against a driver making a turn
+      blendful_active = (sm['carControl'].latActive and DH.desire == log.Desire.none and
+                         DH.lane_change_state == log.LaneChangeState.off)
+      action = get_action_from_model(model_output, prev_action, lat_action_t, long_action_t, v_ego,
+                                     partial(blendful.update, model_output, v_ego, blendful_active, enabled=blendful_enabled))
       prev_action = action
       fill_model_msg(modelv2_send, model_output, action,
                      publish_state, meta_main.frame_id, meta_extra.frame_id, frame_id,
@@ -490,6 +502,7 @@ def main(demo=False):
       if frame_id % 20 == 0:  # ~1Hz, the model loop is too hot to read a param every frame
         DH.auto_lane_change_delay = params.get("AutoLaneChangeTimer", return_default=True)
         LP.set_target_cm(params.get("LanePosition", return_default=True))
+        blendful_enabled = params.get_bool("Blendful")
         road_edge.enabled = params.get_bool("LaneChangeEdgeBlock")
       left_edge, right_edge = road_edge.update_from_model(modelv2_send.modelV2, v_ego)
       DH.update(sm['carState'], sm['carControl'].latActive, lane_change_prob, left_edge, right_edge)
@@ -508,6 +521,14 @@ def main(demo=False):
       la.leftEdgeDetected = left_edge
       la.rightEdgeDetected = right_edge
       la.laneChangeEdgeBlocked = DH.edge_blocked
+      la.blendfulEnabled = blendful_enabled
+      la.blendfulCurvature = float(blendful.curvature)
+      la.blendfulTrust = float(blendful.trust)
+      la.blendfulLeftProb = float(blendful.l_prob)
+      la.blendfulRightProb = float(blendful.r_prob)
+      la.blendfulLaneWidth = float(blendful.lane_width.x)
+      la.blendfulGoingAround = bool(blendful.going_around)
+      la.modelCurvature = float(blendful.model_curvature)
       pm.send('laneAssist', lane_assist_send)
     last_vipc_frame_id = meta_main.frame_id
 

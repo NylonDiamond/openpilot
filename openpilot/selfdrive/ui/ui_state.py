@@ -87,6 +87,7 @@ class UIState:
         "vehicleParameters",
         "testJoystick",
         "rawAudioData",
+        "laneAssist",
       ]
     )
 
