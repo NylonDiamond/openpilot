@@ -8,7 +8,7 @@ handling that keeps a tap on the panel from reaching the road view underneath.
 import math
 from collections.abc import Callable
 
-import pyray as rl
+import raylib_nb as rl
 
 from openpilot.selfdrive.ui.ui_state import ui_state
 from openpilot.selfdrive.ui.widgets.settings_grid import ALL_PARAMS, SettingsGrid
@@ -54,7 +54,7 @@ class DebugButton(Widget):
     cx = int(self._rect.x + self._rect.width / 2)
     cy = int(self._rect.y + self._rect.height / 2)
     rl.draw_circle(cx, cy, BUTTON_RADIUS, BUTTON_BG)
-    rl.draw_circle_lines(cx, cy, BUTTON_RADIUS, PANEL_BORDER)
+    rl.draw_ring(rl.Vector2(cx, cy), BUTTON_RADIUS - 1, BUTTON_RADIUS, 0, 360, 64, PANEL_BORDER)
 
     glyph = rl.Color(BUTTON_GLYPH.r, BUTTON_GLYPH.g, BUTTON_GLYPH.b, 180 if self.is_pressed else 255)
     if self._open:
@@ -183,5 +183,5 @@ class DebugPanel(Widget):
       self._consumed_press = True
       # an option list may hang outside the panel, so while one is up a press out there is
       # aimed at the list and closing the whole panel would be the wrong answer
-      if not self._grid.is_popup_open and not rl.check_collision_point_rec(mouse_pos, self._panel_rect):
+      if not self._grid.is_popup_open and not rl.check_collision_point_rec(rl.Vector2(mouse_pos.x, mouse_pos.y), self._panel_rect):
         self._open = False

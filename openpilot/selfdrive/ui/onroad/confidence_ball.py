@@ -12,7 +12,7 @@ over the road says nothing, because there is no telling a high one from a low on
 faint track here for the same reason a gauge has a dial.
 """
 
-import pyray as rl
+import raylib_nb as rl
 
 from openpilot.common.filter_simple import FirstOrderFilter
 from openpilot.selfdrive.ui.ui_state import ui_state, UIStatus
@@ -66,7 +66,7 @@ class ConfidenceBall(Widget):
 
   def _update_state(self) -> None:
     sm = ui_state.sm
-    stale = sm.recv_frame['modelV2'] < ui_state.started_frame
+    stale = not ui_state.received_since_started('modelV2')
     steering = not stale and ui_state.status != UIStatus.DISENGAGED
     self._fade_filter.update(1.0 if steering else 0.0)
 
