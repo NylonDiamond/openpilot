@@ -131,9 +131,9 @@ struct OnroadEvent @0xc4fa6047f024e718 {
     excessiveActuation @96;
     bigModelLoading @100;
     bigModelFailed @102;
-    curveAdvisory @105;
-    wrongGearStopped @106;
-    leadDeparting @107;
+    curveAdvisory @107;
+    wrongGearStopped @108;
+    leadDeparting @109;
 
     lowBatteryDEPRECATED @40;
     soundsUnavailableDEPRECATED @47;
