@@ -197,9 +197,9 @@ class DebugPanel(Widget):
       return ""
     # the added curvature as the sideways acceleration it asks for, which is what a driver feels
     v_ego = ui_state.sm['carState'].vEgo
-    # in g, which keeps the text to characters every font here has. positive curvature is left
+    # in g, which keeps the text to characters every font here has. positive curvature is right, like the lane lines
     pull = lane_assist.blendfulCurvature * v_ego ** 2 / 9.81
-    side = "left" if pull > 0.0005 else "right" if pull < -0.0005 else ""
+    side = "right" if pull > 0.0005 else "left" if pull < -0.0005 else ""
     text = f"center pull  trust {lane_assist.blendfulTrust:.0%}  {abs(pull):.3f} g {side}".rstrip()
     if lane_assist.blendfulGoingAround:
       text += "  yielding"
