@@ -97,6 +97,66 @@ class TestBlendful(unittest.TestCase):
       if self.bf.trust < trust:
         assert abs(self.bf.dk) <= abs(dk) + 1e-12
 
+  def test_one_line_jumping_does_not_pull(self):
+    for side, move in ((1, 1.0), (2, -1.0)):
+      with self.subTest(side=side):
+        bf = Blendful()
+        drive(bf, 15.0)
+        push = []
+        for i in range(int(4.0 / DT_MDL)):
+          m = frame()
+          if i * DT_MDL < 1.0:
+            m['lane_lines'][0, side, :, 0] += move  # into the lane, so it does not count as widening
+          push.append(bf.update(m, 20.0, True, 0.0) * 20.0 ** 2)
+        assert np.abs(push).max() < 0.06
+        assert bf.hold > 0.8  # and it comes back afterwards
+
+  def test_a_line_that_stays_moved_is_believed_after_three_seconds(self):
+    drive(self.bf, 15.0)
+    holds = []
+    for _ in range(int(8.0 / DT_MDL)):
+      m = frame()
+      m['lane_lines'][0, 1, :, 0] += 0.8
+      self.bf.update(m, 20.0, True, 0.0)
+      holds.append(self.bf.hold)
+    assert max(holds[:int(2.8 / DT_MDL)]) == 0.0
+    assert holds[-1] > 0.8
+
+  def test_a_line_barely_seen_does_not_hold_off_a_good_one(self):
+    drive(self.bf, 15.0, probs=(0.95, 0.1), center=0.3)
+    for i in range(100):
+      m = frame(probs=(0.95, 0.1), center=0.3)
+      m['lane_lines'][0, 2, :, 0] += 1.5 * (i % 2)
+      self.bf.update(m, 20.0, True, 0.0)
+      assert self.bf.hold == 1.0, i
+
+  def test_widening_at_an_exit_does_not_pull(self):
+    drive(self.bf, 15.0)
+    push = []
+    for i in range(int(4.0 / DT_MDL)):
+      m = frame()
+      m['lane_lines'][0, 2, :, 0] += 3.0 * i * DT_MDL / 4.0
+      push.append(self.bf.update(m, 20.0, True, 0.0) * 20.0 ** 2)
+    assert np.abs(push).max() < 0.1
+    assert self.bf.hold == 0.0
+
+  def test_a_wider_road_gets_the_pull_back(self):
+    for before, after in ((3.0, 3.7), (3.5, 5.5)):
+      with self.subTest(after=after):
+        bf = Blendful()
+        drive(bf, 20.0, width=before, center=0.3)
+        drive(bf, 0.5, width=after, center=0.3)
+        assert bf.hold < 0.1
+        push = drive(bf, 40.0, width=after, center=0.3)
+        assert bf.hold > 0.95
+        assert push[-1] > 0.02
+
+  def test_both_lines_moving_is_not_a_jump(self):
+    drive(self.bf, 15.0)
+    for i in range(40):
+      self.bf.update(frame(center=0.6), 20.0, True, 0.0)
+      assert self.bf.hold == 1.0, i
+
   def test_toggle_off_returns_zero_and_resets(self):
     drive(self.bf, 5.0, center=0.5)
     assert self.bf.curvature != 0.0

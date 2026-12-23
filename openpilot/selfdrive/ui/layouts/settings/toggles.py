@@ -155,7 +155,8 @@ DESCRIPTIONS = {
   "Blendful": tr_noop(
     "Add a gentle pull toward the center of the lane on top of the driving model's own steering, " +
     "stronger when both lane lines are clear and gone when they are not. It lets go while the model is steering around " +
-    "something, during lane changes and while the turn signal pause is holding steering off. " +
+    "something, when a line jumps or the lane suddenly widens, as at an exit, during lane changes and while the turn signal pause " +
+    "is holding steering off. " +
     "A thin blue line on the driving screen marks the center it is pulling toward. " +
     "This is an early feature, adapted from sunnypilot, so judge it on familiar roads first."
   ),
