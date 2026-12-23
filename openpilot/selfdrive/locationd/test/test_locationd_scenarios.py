@@ -28,6 +28,7 @@ class Scenario(Enum):
   GYRO_OFF = 'gyro_off'
   GYRO_SPIKE_MIDWAY = 'gyro_spike_midway'
   GYRO_CONSISTENT_SPIKES = 'gyro_consistent_spikes'
+  GYRO_LONG_SPIKES = 'gyro_long_spikes'
   ACCEL_OFF = 'accel_off'
   ACCEL_SPIKE_MIDWAY = 'accel_spike_midway'
   ACCEL_CONSISTENT_SPIKES = 'accel_consistent_spikes'
@@ -81,10 +82,10 @@ def run_scenarios(scenario):
   elif scenario == Scenario.GYRO_OFF:
     logs = sorted([x for x in logs if x.which() != 'gyroscope'], key=lambda x: x.logMonoTime)
 
-  elif scenario == Scenario.GYRO_SPIKE_MIDWAY or scenario == Scenario.GYRO_CONSISTENT_SPIKES:
+  elif scenario in (Scenario.GYRO_SPIKE_MIDWAY, Scenario.GYRO_CONSISTENT_SPIKES, Scenario.GYRO_LONG_SPIKES):
     def gyro_spike(msg):
       msg.gyroscope.gyroUncalibrated.v[0] += 3.0
-    count = 1 if scenario == Scenario.GYRO_SPIKE_MIDWAY else CONSISTENT_SPIKES_COUNT
+    count = {Scenario.GYRO_SPIKE_MIDWAY: 1, Scenario.GYRO_LONG_SPIKES: 2 * CONSISTENT_SPIKES_COUNT}.get(scenario, CONSISTENT_SPIKES_COUNT)
     logs = modify_logs_midway(logs, 'gyroscope', count, gyro_spike)
 
   elif scenario == Scenario.ACCEL_OFF:
@@ -160,6 +161,15 @@ class TestLocationdScenarios(OpenpilotTestCase):
     _, replayed_data = run_scenarios(Scenario.GYRO_CONSISTENT_SPIKES)
     assert np.diff(replayed_data['inputs_flag'])[509] == -1.0
     assert np.diff(replayed_data['inputs_flag'])[716] == 1.0
+
+  def test_long_gyro_spikes(self):
+    """
+    Test: gyroscope spikes for twice as long as it takes for inputsOK to become False
+    Expected Result: inputsOK recovers as quickly as it does after N of bad measurements
+    """
+    _, replayed_data = run_scenarios(Scenario.GYRO_LONG_SPIKES)
+    assert np.diff(replayed_data['inputs_flag'])[509] == -1.0
+    assert np.diff(replayed_data['inputs_flag'])[727] == 1.0
 
   def test_accel_off(self):
     """
