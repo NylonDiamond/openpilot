@@ -144,6 +144,7 @@ inline static std::unordered_map<std::string, ParamKeyAttributes> keys = {
     {"ShowDebugPanel", {PERSISTENT, BOOL, "1"}},
     {"ShowHomeStatus", {PERSISTENT, BOOL, "1"}},
     {"ShowLeadIndicator", {PERSISTENT, BOOL, "1"}},
+    {"ShowSaveButton", {PERSISTENT, BOOL, "0"}},
     {"ShowSteeringOnly", {PERSISTENT, BOOL, "1"}},
     {"ShowSteeringArc", {PERSISTENT, BOOL, "0"}},
     {"ShowStockBrake", {PERSISTENT, BOOL, "1"}},

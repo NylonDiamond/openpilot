@@ -144,6 +144,7 @@ class UIState:
     self.show_confidence_ball: bool = self.params.get_bool("ShowConfidenceBall")
     # how hard openpilot is steering, as an arc along the bottom of the driving screen
     self.show_steering_arc: bool = self.params.get_bool("ShowSteeringArc")
+    self.show_save_button: bool = self.params.get_bool("ShowSaveButton")
     # how long the driving screen may go untouched before it dims, and how far down
     self.onroad_dim_timer: int = self.params.get("OnroadDimTimer", return_default=True)
     self.onroad_dim_level: int = self.params.get("OnroadDimLevel", return_default=True)
@@ -311,6 +312,7 @@ class UIState:
     self.show_steering_only = self.params.get_bool("ShowSteeringOnly")
     self.show_confidence_ball = self.params.get_bool("ShowConfidenceBall")
     self.show_steering_arc = self.params.get_bool("ShowSteeringArc")
+    self.show_save_button = self.params.get_bool("ShowSaveButton")
     self.onroad_dim_timer = self.params.get("OnroadDimTimer", return_default=True)
     self.onroad_dim_level = self.params.get("OnroadDimLevel", return_default=True)
     self.show_home_status = self.params.get_bool("ShowHomeStatus")

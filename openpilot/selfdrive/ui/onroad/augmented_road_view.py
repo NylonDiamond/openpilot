@@ -9,6 +9,7 @@ from openpilot.selfdrive.ui.onroad.car_indicators import CarIndicators
 from openpilot.selfdrive.ui.onroad.confidence_ball import ConfidenceBall
 from openpilot.selfdrive.ui.onroad.steering_arc import SteeringArc
 from openpilot.selfdrive.ui.onroad.debug_panel import DebugPanel
+from openpilot.selfdrive.ui.onroad.save_button import SaveButton
 from openpilot.selfdrive.ui.onroad.driver_state import DriverStateRenderer
 from openpilot.selfdrive.ui.onroad.hud_renderer import HudRenderer
 from openpilot.selfdrive.ui.onroad.model_renderer import ModelRenderer
@@ -55,6 +56,9 @@ class AugmentedRoadView(CameraView):
     self.confidence_ball = ConfidenceBall()
     self.steering_arc = SteeringArc()
     self.debug_panel = DebugPanel()
+    self.save_button = SaveButton()
+    # the open settings panel covers it
+    self.save_button.set_touch_valid_callback(lambda: not self.debug_panel.is_open)
 
   def _render(self, rect):
     # Only render when system is started to avoid invalid data access
@@ -92,6 +96,8 @@ class AugmentedRoadView(CameraView):
     # under the alerts, which come up from the same bottom edge and matter more
     if ui_state.show_steering_arc:
       self.steering_arc.render(self._content_rect)
+    if ui_state.show_save_button:
+      self.save_button.render_in(self._content_rect)
     self.alert_renderer.render(self._content_rect)
     self.driver_state_renderer.render(self._content_rect)
 
@@ -110,7 +116,7 @@ class AugmentedRoadView(CameraView):
     self._draw_border(rect)
 
   def _handle_mouse_press(self, _):
-    if self.debug_panel.user_interacting():
+    if self.debug_panel.user_interacting() or self.save_button.user_interacting():
       return
     if self._click_callback is not None:
       self._click_callback()

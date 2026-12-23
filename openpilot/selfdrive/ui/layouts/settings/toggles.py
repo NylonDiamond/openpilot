@@ -170,6 +170,12 @@ DESCRIPTIONS = {
     "by how much of the car's steering limit it is using. It turns orange close to the limit, " +
     "which is where a curve may need your hands."
   ),
+  "ShowSaveButton": tr_noop(
+    "Put a small button in the top right corner of the driving screen that keeps the last minute or more of road video. " +
+    "It is the same bookmark as the flag in the sidebar, without having to open the sidebar first. " +
+    "Bookmarked video is the last to go when the storage fills up, for the five newest bookmarks. " +
+    "It keeps what the camera saw, not what the screen was showing."
+  ),
   "ShowTurnSignals": tr_noop(
     "Show an arrow either side of your speed while a turn signal is on. " +
     "The stock driving screen has no turn signal readout at all, so nothing there says the signal is still running."
@@ -331,6 +337,12 @@ class TogglesLayout(Widget):
         lambda: tr("Show Steering Arc"),
         DESCRIPTIONS["ShowSteeringArc"],
         "chffr_wheel.png",
+        False,
+      ),
+      "ShowSaveButton": (
+        lambda: tr("Show Save Button"),
+        DESCRIPTIONS["ShowSaveButton"],
+        "checkmark.png",
         False,
       ),
       "ShowHomeStatus": (
