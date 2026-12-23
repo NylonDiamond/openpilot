@@ -36,7 +36,7 @@ LABEL_GAP = 40
 # what lets two settings share a row.
 DROPDOWN_HEIGHT = 78
 DROPDOWN_PAD = 24
-DROPDOWN_CHEVRON = 34
+DROPDOWN_CHEVRON = 46
 DROPDOWN_MIN_WIDTH = 150
 # the button is what you aim at, and the band running past it is what you can hit. same trick as
 # the switch below, for the same reason: this gets tapped in a moving car
@@ -58,8 +58,8 @@ TOGGLE_HEIGHT = 80
 # so a tap that missed the row entirely does not read as a deliberate one
 TOGGLE_HIT_WIDTH = 320
 
-LABEL_FONT_SIZE = 38
-VALUE_FONT_SIZE = 32
+LABEL_FONT_SIZE = 35
+VALUE_FONT_SIZE = 29
 
 # the card that explains a setting. it is read standing still, so it is sized for reading rather
 # than for the room left over: as wide as the screen allows, up to a line length that stays easy
