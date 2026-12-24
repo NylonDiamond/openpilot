@@ -4,6 +4,9 @@ import math
 import os
 import subprocess
 
+# the sign reader and the library it runs on, kept in git because the fork has no LFS server of its own
+KNOWN_LARGE_FILES = ("openpilot/selfdrive/speed_limit/speed_limit_reader.mnn", "openpilot/selfdrive/speed_limit/mnn/")
+
 
 def lfs_files(filenames: list[str]) -> set[str]:
   if not filenames:
@@ -24,7 +27,7 @@ def check_added_large_files(filenames: list[str], max_kb: int) -> int:
   failed = False
   ignored = lfs_files(filenames)
   for filename in filenames:
-    if filename in ignored:
+    if filename in ignored or filename.startswith(KNOWN_LARGE_FILES):
       continue
 
     size_kb = math.ceil(os.stat(filename).st_size / 1024)

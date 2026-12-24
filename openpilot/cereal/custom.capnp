@@ -30,10 +30,28 @@ struct LaneAssist @0x81c2f05a394cf4af {
   modelCurvature @10 :Float32;    # 1/m, the model's own, before the nudge
 }
 
-struct CustomReserved1 @0xaedffd8f31e7b55d {
+# speed limit signs read from the road camera, see selfdrive/speed_limit/signd.py
+struct SpeedLimitCamera @0xaedffd8f31e7b55d {
+  speedLimit @0 :Float32;      # m/s, the last sign that still counts. 0 without one
+  readerLimit @1 :Float32;     # m/s, what the reader itself still holds, before our own rules
+  signSpeedLimit @2 :Float32;  # m/s, its best guess for a sign it may be looking at
+  signAgreement @3 :Float32;   # 0..1, how sure it is of that guess
+  signInView @4 :Bool;         # the sign behind speedLimit is in the picture right now
+  available @5 :Bool;          # false if the reader could not start on this device
+  executionTime @6 :Float32;   # seconds of CPU per second, to judge what it costs
 }
 
-struct CustomReserved2 @0xf35cc4560bbf6ec2 {
+# the speed limit OpenStreetMap has for this road, see selfdrive/speed_limit/mapd.py
+struct SpeedLimitMap @0xf35cc4560bbf6ec2 {
+  speedLimit @0 :Float32;  # m/s, 0 where the map has none
+  roadName @1 :Text;
+  roadRef @2 :Text;        # the route number
+  roadId @3 :Int64;
+  onFreeway @4 :Bool;
+  onRoad @5 :Bool;         # matched to a road
+  tileLoaded @6 :Bool;     # there is a downloaded map for this spot
+  areasReady @7 :UInt8;    # downloaded map areas around the car, out of areasNeeded
+  areasNeeded @8 :UInt8;   # 0 until the first GPS fix
 }
 
 struct CustomReserved3 @0xda96579883444c35 {

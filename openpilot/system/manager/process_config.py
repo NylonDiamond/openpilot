@@ -58,6 +58,13 @@ def only_onroad(started: bool, params: Params, CP: car.CarParams) -> bool:
 def navigation(started: bool, params: Params, CP: car.CarParams) -> bool:
   return started and params.get_bool("NavigationEnabled")
 
+def speed_limit_camera(started: bool, params: Params, CP: car.CarParams) -> bool:
+  return started and params.get_bool("SpeedLimitCamera")
+
+def speed_limit_maps(started: bool, params: Params, CP: car.CarParams) -> bool:
+  # parked too, that is when the maps download
+  return params.get_bool("SpeedLimitMaps")
+
 def only_offroad(started: bool, params: Params, CP: car.CarParams) -> bool:
   return not started
 
@@ -113,6 +120,9 @@ procs = [
   PythonProcess("maneuversd", "openpilot.tools.longitudinal_maneuvers.maneuversd", long_maneuver),
   PythonProcess("lateral_maneuversd", "openpilot.tools.lateral_maneuvers.lateral_maneuversd", lat_maneuver),
   PythonProcess("radard", "openpilot.selfdrive.controls.radard", only_onroad),
+  # only put a number on the screen, so the drive goes on without them
+  PythonProcess("speedlimitsignd", "openpilot.selfdrive.speed_limit.signd", speed_limit_camera, optional=True),
+  PythonProcess("speedlimitmapd", "openpilot.selfdrive.speed_limit.mapd", speed_limit_maps, optional=True),
   PythonProcess("hardwared", "openpilot.system.hardware.hardwared", always_run),
   PythonProcess("tombstoned", "openpilot.system.tombstoned", always_run, enabled=not PC),
   PythonProcess("updated", "openpilot.system.updated.updated", only_offroad, enabled=not PC),

@@ -73,6 +73,8 @@ _services: dict[str, tuple] = {
   "wideRoadCameraState": (True, 20., 20),
   "drivingModelData": (True, 20., 10),
   "laneAssist": (True, 20.),
+  "speedLimitCamera": (True, 2., 1),
+  "speedLimitMap": (True, 2., 1),
   "modelV2": (True, 20., None, QueueSize.BIG),
   "managerState": (True, 2., 1),
   "qNarrowRoadEncodeIdx": (False, 20.),

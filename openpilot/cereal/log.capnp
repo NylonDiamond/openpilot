@@ -2659,8 +2659,8 @@ struct Event {
     # DON'T change the ID (e.g. @107)
     # DON'T change which struct it points to
     laneAssist @107 :Custom.LaneAssist;
-    customReserved1 @108 :Custom.CustomReserved1;
-    customReserved2 @109 :Custom.CustomReserved2;
+    speedLimitCamera @108 :Custom.SpeedLimitCamera;
+    speedLimitMap @109 :Custom.SpeedLimitMap;
     customReserved3 @110 :Custom.CustomReserved3;
     customReserved4 @111 :Custom.CustomReserved4;
     customReserved5 @112 :Custom.CustomReserved5;
