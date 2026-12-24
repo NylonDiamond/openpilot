@@ -210,6 +210,10 @@ DESCRIPTIONS = {
     "Show the readiness summary beside the SETTINGS title on the home screen: drive count, calibration, and the learned steering delay. " +
     "It shares the title line, so hiding it frees no space on the screen."
   ),
+  "AutoInstallUpdates": tr_noop(
+    "Restart by itself to install an update that has finished downloading, once the car has been parked for 10 minutes. " +
+    "The first start of a new version takes several minutes, and with this off that is the next time you start the car."
+  ),
   # not a toggle on this page, but the compact grid shows it and every setting there has to be
   # able to explain itself
   "BrightnessLevel": tr_noop(
@@ -372,6 +376,12 @@ class TogglesLayout(Widget):
       "ShowHomeStatus": (
         lambda: tr("Show Home Screen Status"),
         DESCRIPTIONS["ShowHomeStatus"],
+        "settings.png",
+        False,
+      ),
+      "AutoInstallUpdates": (
+        lambda: tr("Install Updates While Parked"),
+        DESCRIPTIONS["AutoInstallUpdates"],
         "settings.png",
         False,
       ),

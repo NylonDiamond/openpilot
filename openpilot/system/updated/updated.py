@@ -19,6 +19,7 @@ from openpilot.common.markdown import parse_markdown
 from openpilot.common.swaglog import cloudlog
 from openpilot.selfdrive.selfdrived.alertmanager import set_offroad_alert
 from openpilot.common.hardware import AGNOS, HARDWARE
+from openpilot.system.updated.auto_install import install_when_parked
 
 LOCK_FILE = os.getenv("UPDATER_LOCK_FILE", "/tmp/safe_staging_overlay.lock")
 STAGING_ROOT = os.getenv("UPDATER_STAGING_ROOT", "/data/safe_staging")
@@ -448,6 +449,9 @@ def main() -> None:
     # set initial state
     params.put("UpdaterState", "idle", block=True)
 
+    # the manager only runs this while parked, and stops it for a drive
+    parked_at = time.monotonic()
+
     # Run the update loop
     first_run = True
     while True:
@@ -508,6 +512,11 @@ def main() -> None:
 
       # infrequent attempts if we successfully updated recently
       wait_helper.user_request = UserRequest.NONE
+      try:
+        if update_failed_count == 0 and updater.update_ready:
+          install_when_parked(params, updater.get_commit_hash(FINALIZED), parked_at, wait_helper.sleep)
+      except Exception:
+        cloudlog.exception("uncaught updated exception while installing, shouldn't happen")
       wait_helper.sleep(5*60 if update_failed_count > 0 else 1.5*60*60)
 
 

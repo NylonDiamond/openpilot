@@ -16,6 +16,8 @@ inline static std::unordered_map<std::string, ParamKeyAttributes> keys = {
     {"AthenadUploadQueue", {PERSISTENT, JSON}},
     {"AthenadRecentlyViewedRoutes", {PERSISTENT, STRING}},
     {"AutoLaneChangeTimer", {PERSISTENT, INT, "0"}},
+    {"AutoInstallTried", {PERSISTENT, STRING}},
+    {"AutoInstallUpdates", {PERSISTENT, BOOL, "1"}},
     {"AutoVehicleHold", {PERSISTENT, BOOL, "0"}},
     {"BlinkerPauseDelay", {PERSISTENT, INT, "1"}},
     {"Blendful", {PERSISTENT, BOOL, "0"}},

@@ -16,8 +16,8 @@ from openpilot.system.ui.lib.application import FontWeight, MousePos, gui_app
 from openpilot.system.ui.lib.text_measure import measure_text_cached
 from openpilot.system.ui.widgets import Widget
 
-# everything except what only shows on the home screen
-PANEL_PARAMS = tuple(p for p in ALL_PARAMS if p != "ShowHomeStatus")
+# everything except what only matters while parked
+PANEL_PARAMS = tuple(p for p in ALL_PARAMS if p not in ("ShowHomeStatus", "AutoInstallUpdates"))
 
 # the panel is full width and the screen is short, so settings spread sideways and the row count
 # follows. the +1 is the slot the button sits in, which has to stay free.

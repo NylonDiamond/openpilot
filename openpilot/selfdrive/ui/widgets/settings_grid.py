@@ -119,6 +119,7 @@ BOOL_SETTINGS = (
   ("SpeedLimitCamera", "Limit from signs", False),
   ("SpeedLimitMaps", "Limit from maps", False),
   ("ShowHomeStatus", "Home status", False),
+  ("AutoInstallUpdates", "Auto install", False),
   ("AlwaysOnDM", "Always-on DM", False),
   ("DisengageOnAccelerator", "Disengage on gas", False),
   ("IsMetric", "Metric", False),
@@ -166,7 +167,7 @@ DISPLAY_PARAMS = (
 OTHER_PARAMS = (
   "AutoVehicleHold", "DisableStopStart",
   "ReverseGearDebounce", "CurveAdvisory",
-  "IsMetric",
+  "IsMetric", "AutoInstallUpdates",
 )
 
 ALL_PARAMS = DRIVING_PARAMS + DISPLAY_PARAMS + OTHER_PARAMS
