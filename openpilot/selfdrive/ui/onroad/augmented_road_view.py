@@ -12,6 +12,7 @@ from openpilot.selfdrive.ui.onroad.debug_panel import DebugPanel
 from openpilot.selfdrive.ui.onroad.save_button import SaveButton
 from openpilot.selfdrive.ui.onroad.speed_limit_sign import SpeedLimitSign
 from openpilot.selfdrive.ui.onroad.following_gap import FollowingGap
+from openpilot.selfdrive.ui.onroad.glow import BorderGlow
 from openpilot.selfdrive.ui.onroad.driver_state import DriverStateRenderer
 from openpilot.selfdrive.ui.onroad.hud_renderer import HudRenderer
 from openpilot.selfdrive.ui.onroad.model_renderer import ModelRenderer
@@ -34,6 +35,7 @@ BORDER_COLORS = {
 
 WIDE_CAM_MAX_SPEED = 5.0  # m/s (11 mph)
 ROAD_CAM_MIN_SPEED = 10.0  # m/s (22 mph)
+BORDER_ROUNDNESS = 0.12
 INF_POINT = np.array([1000.0, 0.0, 0.0])
 
 
@@ -61,6 +63,7 @@ class AugmentedRoadView(CameraView):
     self.save_button = SaveButton()
     self.speed_limit_sign = SpeedLimitSign()
     self.following_gap = FollowingGap()
+    self.border_glow = BorderGlow()
     # the open settings panel covers it
     self.save_button.set_touch_valid_callback(lambda: not self.debug_panel.is_open)
 
@@ -97,6 +100,7 @@ class AugmentedRoadView(CameraView):
     # Draw all UI overlays
     self.model_renderer.render(self._content_rect)
     self._hud_renderer.render(self._content_rect)
+    self.border_glow.draw(self._content_rect, BORDER_ROUNDNESS * min(self._content_rect.width, self._content_rect.height) / 2)
     # under the alerts, which come up from the same bottom edge and matter more
     if ui_state.show_steering_arc:
       self.steering_arc.render(self._content_rect)
@@ -135,11 +139,10 @@ class AugmentedRoadView(CameraView):
 
   def _draw_border(self, rect: rl.Rectangle):
     rl.draw_rectangle_lines_ex(rect, UI_BORDER_SIZE, rl.BLACK)
-    border_roundness = 0.12
-    border_color = BORDER_COLORS.get(ui_state.status, BORDER_COLORS[UIStatus.DISENGAGED])
+    border_color = self.border_glow.border_color(BORDER_COLORS.get(ui_state.status, BORDER_COLORS[UIStatus.DISENGAGED]))
     border_rect = rl.Rectangle(rect.x + UI_BORDER_SIZE, rect.y + UI_BORDER_SIZE,
                                rect.width - 2 * UI_BORDER_SIZE, rect.height - 2 * UI_BORDER_SIZE)
-    rl.draw_rectangle_rounded_lines_ex(border_rect, border_roundness, 10, UI_BORDER_SIZE, border_color)
+    rl.draw_rectangle_rounded_lines_ex(border_rect, BORDER_ROUNDNESS, 10, UI_BORDER_SIZE, border_color)
 
   def _switch_stream_if_needed(self, sm):
     # upstream only does this on a car with openpilot longitudinal control. the toggle is the only

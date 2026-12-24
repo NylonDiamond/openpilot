@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from openpilot.common.filter_simple import FirstOrderFilter
 from openpilot.selfdrive.locationd.calibrationd import HEIGHT_INIT
 from openpilot.selfdrive.ui.onroad.blendful_line import BlendfulLine
+from openpilot.selfdrive.ui.onroad.glow import BlindSpotGlow
 from openpilot.selfdrive.ui.ui_state import ui_state
 from openpilot.system.ui.lib.application import gui_app
 from openpilot.system.ui.lib.polygon import draw_polygon, Gradient
@@ -65,6 +66,7 @@ class ModelRenderer(Widget):
     self._transform_dirty = True
     self._clip_region = rl.Rectangle(0, 0, 0, 0)
     self._blendful_line = BlendfulLine()
+    self._blind_spot_glow = BlindSpotGlow()
 
     self._path_gradient = Gradient(
       start=(0.0, 1.0),  # Bottom of path
@@ -121,6 +123,7 @@ class ModelRenderer(Widget):
       self._transform_dirty = False
 
     # Draw elements
+    self._blind_spot_glow.draw(self._rect, self._lane_lines[1].raw_points, self._lane_lines[2].raw_points, self._car_space_transform)
     self._draw_lane_lines()
     self._draw_path()
     # over the path, which would otherwise tint it green

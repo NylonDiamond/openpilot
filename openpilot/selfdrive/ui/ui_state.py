@@ -141,6 +141,8 @@ class UIState:
     self.show_turn_signals: bool = self.params.get_bool("ShowTurnSignals")
     self.show_stock_brake: bool = self.params.get_bool("ShowStockBrake")
     self.show_blind_spot: bool = self.params.get_bool("ShowBlindSpot")
+    self.show_blind_spot_glow: bool = self.params.get_bool("ShowBlindSpotGlow")
+    self.show_border_glow: bool = self.params.get_bool("ShowBorderGlow")
     self.show_steering_only: bool = self.params.get_bool("ShowSteeringOnly")
     # the model's confidence in the scene, as a ball on a track
     self.show_confidence_ball: bool = self.params.get_bool("ShowConfidenceBall")
@@ -318,6 +320,8 @@ class UIState:
     self.show_turn_signals = self.params.get_bool("ShowTurnSignals")
     self.show_stock_brake = self.params.get_bool("ShowStockBrake")
     self.show_blind_spot = self.params.get_bool("ShowBlindSpot")
+    self.show_blind_spot_glow = self.params.get_bool("ShowBlindSpotGlow")
+    self.show_border_glow = self.params.get_bool("ShowBorderGlow")
     self.show_steering_only = self.params.get_bool("ShowSteeringOnly")
     self.show_confidence_ball = self.params.get_bool("ShowConfidenceBall")
     self.show_steering_arc = self.params.get_bool("ShowSteeringArc")

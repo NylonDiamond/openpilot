@@ -141,6 +141,8 @@ inline static std::unordered_map<std::string, ParamKeyAttributes> keys = {
     {"SecOCKey", {PERSISTENT | DONT_LOG, STRING}},
     {"Notifications", {PERSISTENT, JSON}},
     {"ShowBlindSpot", {PERSISTENT, BOOL, "1"}},
+    {"ShowBlindSpotGlow", {PERSISTENT, BOOL, "1"}},
+    {"ShowBorderGlow", {PERSISTENT, BOOL, "1"}},
     {"ShowConfidenceBall", {PERSISTENT, BOOL, "1"}},
     {"ShowDebugInfo", {PERSISTENT, BOOL}},
     {"ShowDebugPanel", {PERSISTENT, BOOL, "1"}},

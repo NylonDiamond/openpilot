@@ -204,6 +204,12 @@ DESCRIPTIONS = {
     "and tint that side's turn signal arrow to match. " +
     "An occupied blind spot is also the reason an automatic lane change will sit there and never start."
   ),
+  "ShowBlindSpotGlow": tr_noop(
+    "Light up the lane next to you in yellow while the blind spot monitor sees something there."
+  ),
+  "ShowBorderGlow": tr_noop(
+    "Make the green border brighter, with a soft glow, while openpilot is engaged."
+  ),
   "ShowSteeringOnly": tr_noop(
     "Show a badge under the set speed while openpilot is steering with no stock cruise underneath it. " +
     "This only happens with the steering toggles on. Without the badge the screen looks the same whether or not " +
@@ -354,6 +360,18 @@ class TogglesLayout(Widget):
         lambda: tr("Show Blind Spot Bars"),
         DESCRIPTIONS["ShowBlindSpot"],
         "warning.png",
+        False,
+      ),
+      "ShowBlindSpotGlow": (
+        lambda: tr("Show Blind Spot Glow"),
+        DESCRIPTIONS["ShowBlindSpotGlow"],
+        "warning.png",
+        False,
+      ),
+      "ShowBorderGlow": (
+        lambda: tr("Show Border Glow"),
+        DESCRIPTIONS["ShowBorderGlow"],
+        "road.png",
         False,
       ),
       "ShowSteeringOnly": (
