@@ -10,6 +10,7 @@ from openpilot.selfdrive.ui.onroad.confidence_ball import ConfidenceBall
 from openpilot.selfdrive.ui.onroad.steering_arc import SteeringArc
 from openpilot.selfdrive.ui.onroad.debug_panel import DebugPanel
 from openpilot.selfdrive.ui.onroad.save_button import SaveButton
+from openpilot.selfdrive.ui.onroad.speed_limit_sign import SpeedLimitSign
 from openpilot.selfdrive.ui.onroad.driver_state import DriverStateRenderer
 from openpilot.selfdrive.ui.onroad.hud_renderer import HudRenderer
 from openpilot.selfdrive.ui.onroad.model_renderer import ModelRenderer
@@ -57,6 +58,7 @@ class AugmentedRoadView(CameraView):
     self.steering_arc = SteeringArc()
     self.debug_panel = DebugPanel()
     self.save_button = SaveButton()
+    self.speed_limit_sign = SpeedLimitSign()
     # the open settings panel covers it
     self.save_button.set_touch_valid_callback(lambda: not self.debug_panel.is_open)
 
@@ -96,6 +98,8 @@ class AugmentedRoadView(CameraView):
     # under the alerts, which come up from the same bottom edge and matter more
     if ui_state.show_steering_arc:
       self.steering_arc.render(self._content_rect)
+    if ui_state.speed_limit_camera or ui_state.speed_limit_maps:
+      self.speed_limit_sign.render_in(self._content_rect)
     if ui_state.show_save_button:
       self.save_button.render_in(self._content_rect)
     self.alert_renderer.render(self._content_rect)

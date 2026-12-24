@@ -112,6 +112,17 @@ class StatusBar(Widget):
       return "measuring", False
     return f"{lag.lateralDelay:.2f} s lag", True
 
+  @staticmethod
+  def _speed_limit_maps() -> tuple[str, rl.Color]:
+    maps = ui_state.sm["speedLimitMap"]
+    if not ui_state.sm.alive["speedLimitMap"]:
+      return "maps starting", VALUE_COLOR
+    if maps.areasNeeded == 0:
+      return "maps need a drive first", WARN_COLOR
+    if maps.areasReady < maps.areasNeeded:
+      return f"maps {maps.areasReady} of {maps.areasNeeded}", WARN_COLOR
+    return "maps ready", GOOD_COLOR
+
   def _update_state(self) -> None:
     if time.monotonic() - self._last_refresh >= REFRESH_INTERVAL:
       self.refresh()
@@ -136,6 +147,9 @@ class StatusBar(Widget):
     else:
       safety = str(CP.safetyConfigs[-1].safetyModel) if CP is not None and len(CP.safetyConfigs) else ""
       items.append((f"{panda_type}, {safety}" if safety else panda_type, VALUE_COLOR))
+
+    if ui_state.speed_limit_maps:
+      items.append(self._speed_limit_maps())
 
     free_space = device_state.freeSpacePercent
     temp = device_state.maxTempC

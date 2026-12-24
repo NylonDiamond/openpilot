@@ -176,6 +176,18 @@ DESCRIPTIONS = {
     "Bookmarked video is the last to go when the storage fills up, for the five newest bookmarks. " +
     "It keeps what the camera saw, not what the screen was showing."
   ),
+  "SpeedLimitCamera": tr_noop(
+    "Read speed limit signs with the road camera and show the last one on the driving screen. " +
+    "US signs in mph only, and it can miss one. The number goes away after a turn onto another road, " +
+    "or after five miles (8 km) without a new sign. " +
+    "It never changes your speed. It uses some extra processing power while driving, and none when this is off."
+  ),
+  "SpeedLimitMaps": tr_noop(
+    "Show the speed limit from OpenStreetMap where no sign has been read. " +
+    "The maps around the car, about 100 miles (160 km) each way, download on Wi-Fi while parked and refresh every month. " +
+    "Many small streets have no limit in the map, and some limits are out of date. " +
+    "It never changes your speed. Map data by OpenStreetMap contributors."
+  ),
   "ShowTurnSignals": tr_noop(
     "Show an arrow either side of your speed while a turn signal is on. " +
     "The stock driving screen has no turn signal readout at all, so nothing there says the signal is still running."
@@ -343,6 +355,18 @@ class TogglesLayout(Widget):
         lambda: tr("Show Save Button"),
         DESCRIPTIONS["ShowSaveButton"],
         "checkmark.png",
+        False,
+      ),
+      "SpeedLimitCamera": (
+        lambda: tr("Speed Limit from Signs"),
+        DESCRIPTIONS["SpeedLimitCamera"],
+        "speed_limit.png",
+        False,
+      ),
+      "SpeedLimitMaps": (
+        lambda: tr("Speed Limit from Maps"),
+        DESCRIPTIONS["SpeedLimitMaps"],
+        "speed_limit.png",
         False,
       ),
       "ShowHomeStatus": (

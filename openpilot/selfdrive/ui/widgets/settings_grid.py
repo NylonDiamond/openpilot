@@ -116,6 +116,8 @@ BOOL_SETTINGS = (
   ("ShowConfidenceBall", "Confidence ball", False),
   ("ShowSteeringArc", "Steering arc", False),
   ("ShowSaveButton", "Save button", False),
+  ("SpeedLimitCamera", "Limit from signs", False),
+  ("SpeedLimitMaps", "Limit from maps", False),
   ("ShowHomeStatus", "Home status", False),
   ("AlwaysOnDM", "Always-on DM", False),
   ("DisengageOnAccelerator", "Disengage on gas", False),
@@ -157,6 +159,7 @@ DISPLAY_PARAMS = (
   "ShowTurnSignals", "ShowStockBrake", "ShowBlindSpot",
   "ShowSteeringOnly", "ShowLeadIndicator", "EngagementPathColor",
   "ShowConfidenceBall", "ShowSteeringArc", "ShowSaveButton", "WideCameraLowSpeed", "ShowHomeStatus",
+  "SpeedLimitCamera", "SpeedLimitMaps",
 )
 
 # what is left: the car's own comfort features, and the odds and ends that fit nowhere else

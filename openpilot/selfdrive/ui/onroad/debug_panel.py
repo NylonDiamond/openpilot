@@ -16,10 +16,13 @@ from openpilot.system.ui.lib.application import FontWeight, MousePos, gui_app
 from openpilot.system.ui.lib.text_measure import measure_text_cached
 from openpilot.system.ui.widgets import Widget
 
+# everything except what only shows on the home screen
+PANEL_PARAMS = tuple(p for p in ALL_PARAMS if p != "ShowHomeStatus")
+
 # the panel is full width and the screen is short, so settings spread sideways and the row count
 # follows. the +1 is the slot the button sits in, which has to stay free.
 PANEL_COLUMNS = 3
-ROWS_PER_COLUMN = math.ceil((len(ALL_PARAMS) + 1) / PANEL_COLUMNS)
+ROWS_PER_COLUMN = math.ceil((len(PANEL_PARAMS) + 1) / PANEL_COLUMNS)
 HEADER_HEIGHT = 66
 PANEL_PADDING = 28
 PANEL_INSET = 30
@@ -90,7 +93,7 @@ class DebugPanel(Widget):
     self._panel_rect = rl.Rectangle(0, 0, 0, 0)
     self._grid_rect = rl.Rectangle(0, 0, 0, 0)
     self._button = DebugButton(self._toggle_open)
-    self._grid = SettingsGrid(ALL_PARAMS, ROWS_PER_COLUMN, ROW_HEIGHT)
+    self._grid = SettingsGrid(PANEL_PARAMS, ROWS_PER_COLUMN, ROW_HEIGHT)
 
     # an open option list covers whatever is under it, the button included, so the tap that
     # picks a value must not also reach the button and shut the panel
@@ -99,7 +102,7 @@ class DebugPanel(Widget):
     # the button parks in the bottom right slot, so the grid has to leave that one empty. the
     # column count follows from how many settings there are, and the panel is full width, so
     # a new setting spills into another column rather than off the bottom of the screen
-    assert len(ALL_PARAMS) < self._grid.columns * ROWS_PER_COLUMN, "the last slot has to stay free for the button"
+    assert len(PANEL_PARAMS) < self._grid.columns * ROWS_PER_COLUMN, "the last slot has to stay free for the button"
 
   @property
   def is_open(self) -> bool:
