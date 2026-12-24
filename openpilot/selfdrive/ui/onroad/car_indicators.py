@@ -3,6 +3,8 @@ from dataclasses import dataclass
 import raylib_nb as rl
 
 from openpilot.common.filter_simple import FirstOrderFilter
+from openpilot.selfdrive.ui.onroad import gauge
+from openpilot.selfdrive.ui.onroad.following_gap import GAP_WIDTH
 from openpilot.selfdrive.ui.ui_state import ui_state
 from openpilot.system.ui.lib.application import gui_app, FontWeight
 from openpilot.system.ui.lib.multilang import tr
@@ -143,16 +145,25 @@ class CarIndicators(Widget):
     bsm_right_alpha = self._bsm_right_filter.update(1.0 if bsm_right else 0.0)
 
     center_x = rect.x + rect.width / 2
+    left_x = center_x - CONFIG.arrow_gap - CONFIG.arrow_width
+    right_x = center_x + CONFIG.arrow_gap
     arrow_y = CONFIG.arrow_center_y - CONFIG.arrow_height / 2
+    brake_center_x, brake_y = center_x, float(CONFIG.brake_y)
+    if ui_state.show_speed_gauge:
+      # side by side to the right of the speed limit sign, and the brake bar under the gauge
+      left_x = rect.x + gauge.BESIDE_X + (GAP_WIDTH + 26 if ui_state.show_following_gap else 0)
+      right_x = left_x + CONFIG.arrow_width + 16
+      arrow_y = rect.y + gauge.CENTER_Y - CONFIG.arrow_height / 2
+      brake_center_x, brake_y = rect.x + gauge.CENTER_X, rect.y + gauge.BELOW_Y
 
     # tint the arrow when that side's blind spot is occupied, which is also the reason an
     # automatic lane change is sitting there not starting
     if left_alpha > MIN_VISIBLE_ALPHA:
-      pos = rl.Vector2(center_x - CONFIG.arrow_gap - CONFIG.arrow_width, arrow_y)
+      pos = rl.Vector2(left_x, arrow_y)
       rl.draw_texture_ex(self._txt_left, pos, 0.0, 1.0, self._arrow_tint(left_alpha, bsm_left))
 
     if right_alpha > MIN_VISIBLE_ALPHA:
-      pos = rl.Vector2(center_x + CONFIG.arrow_gap, arrow_y)
+      pos = rl.Vector2(right_x, arrow_y)
       rl.draw_texture_ex(self._txt_right, pos, 0.0, 1.0, self._arrow_tint(right_alpha, bsm_right))
 
     bsm_y = rect.y + (rect.height - CONFIG.bsm_height) / 2
@@ -164,7 +175,7 @@ class CarIndicators(Widget):
       self._draw_bsm_bar(x, bsm_y, bsm_right_alpha)
 
     if brake_level > MIN_VISIBLE_ALPHA:
-      track = rl.Rectangle(center_x - CONFIG.brake_width / 2, CONFIG.brake_y, CONFIG.brake_width, CONFIG.brake_height)
+      track = rl.Rectangle(brake_center_x - CONFIG.brake_width / 2, brake_y, CONFIG.brake_width, CONFIG.brake_height)
       rl.draw_rectangle_rounded(track, CONFIG.brake_roundness, CONFIG.brake_segments, COLORS.TRACK)
 
       # keep the fill at least as wide as it is tall, otherwise the rounded ends degenerate
@@ -191,6 +202,9 @@ class CarIndicators(Widget):
     width = CONFIG.set_speed_width_metric if ui_state.is_metric else CONFIG.set_speed_width_imperial
     x = rect.x + CONFIG.set_speed_x + (CONFIG.set_speed_width_imperial - width) // 2
     y = rect.y + CONFIG.set_speed_y + CONFIG.set_speed_height + CONFIG.lat_only_gap
+    if ui_state.show_speed_gauge:
+      x = rect.x + gauge.CENTER_X - width / 2
+      y = rect.y + gauge.BELOW_Y + CONFIG.brake_height + CONFIG.lat_only_gap
 
     a = int(255 * alpha)
     badge = rl.Rectangle(x, y, width, CONFIG.lat_only_height)

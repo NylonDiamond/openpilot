@@ -143,6 +143,8 @@ class UIState:
     self.show_blind_spot: bool = self.params.get_bool("ShowBlindSpot")
     self.show_blind_spot_glow: bool = self.params.get_bool("ShowBlindSpotGlow")
     self.show_border_glow: bool = self.params.get_bool("ShowBorderGlow")
+    # the speed, limit and cruise speed in a gauge at the top left, rather than across the top
+    self.show_speed_gauge: bool = self.params.get_bool("ShowSpeedGauge")
     self.show_steering_only: bool = self.params.get_bool("ShowSteeringOnly")
     # the model's confidence in the scene, as a ball on a track
     self.show_confidence_ball: bool = self.params.get_bool("ShowConfidenceBall")
@@ -322,6 +324,7 @@ class UIState:
     self.show_blind_spot = self.params.get_bool("ShowBlindSpot")
     self.show_blind_spot_glow = self.params.get_bool("ShowBlindSpotGlow")
     self.show_border_glow = self.params.get_bool("ShowBorderGlow")
+    self.show_speed_gauge = self.params.get_bool("ShowSpeedGauge")
     self.show_steering_only = self.params.get_bool("ShowSteeringOnly")
     self.show_confidence_ball = self.params.get_bool("ShowConfidenceBall")
     self.show_steering_arc = self.params.get_bool("ShowSteeringArc")

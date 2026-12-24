@@ -13,8 +13,7 @@ from openpilot.selfdrive.ui.onroad.save_button import SaveButton
 from openpilot.selfdrive.ui.onroad.speed_limit_sign import SpeedLimitSign
 from openpilot.selfdrive.ui.onroad.following_gap import FollowingGap
 from openpilot.selfdrive.ui.onroad.glow import BorderGlow
-from openpilot.selfdrive.ui.onroad.driver_state import DriverStateRenderer
-from openpilot.selfdrive.ui.onroad.hud_renderer import HudRenderer
+from openpilot.selfdrive.ui.onroad.gauge import DriverIcon, SpeedGauge
 from openpilot.selfdrive.ui.onroad.model_renderer import ModelRenderer
 from openpilot.selfdrive.ui.onroad.cameraview import CameraView
 from openpilot.system.ui.lib.application import gui_app
@@ -53,9 +52,9 @@ class AugmentedRoadView(CameraView):
     self._content_rect = rl.Rectangle()
 
     self.model_renderer = ModelRenderer()
-    self._hud_renderer = HudRenderer()
+    self._hud_renderer = SpeedGauge()
     self.alert_renderer = AlertRenderer()
-    self.driver_state_renderer = DriverStateRenderer()
+    self.driver_state_renderer = DriverIcon()
     self.car_indicators = CarIndicators()
     self.confidence_ball = ConfidenceBall()
     self.steering_arc = SteeringArc()
@@ -99,18 +98,23 @@ class AugmentedRoadView(CameraView):
 
     # Draw all UI overlays
     self.model_renderer.render(self._content_rect)
-    self._hud_renderer.render(self._content_rect)
+    # the gauge sits partly on the glow, which would tint it. the usual speed has a dark band that would dull the glow
+    if not ui_state.show_speed_gauge:
+      self._hud_renderer.render(self._content_rect)
     self.border_glow.draw(self._content_rect, BORDER_ROUNDNESS * min(self._content_rect.width, self._content_rect.height) / 2)
+    if ui_state.show_speed_gauge:
+      self._hud_renderer.render(self._content_rect)
     # under the alerts, which come up from the same bottom edge and matter more
     if ui_state.show_steering_arc:
       self.steering_arc.render(self._content_rect)
-    if ui_state.speed_limit_camera or ui_state.speed_limit_maps:
+    if (ui_state.speed_limit_camera or ui_state.speed_limit_maps) and not ui_state.show_speed_gauge:
       self.speed_limit_sign.render_in(self._content_rect, self._hud_renderer.speed)
     if ui_state.show_following_gap:
       self.following_gap.render_in(self._content_rect)
+    self.alert_renderer.render(self._content_rect)
+    # over the alerts, since the moment one comes up is the one worth saving
     if ui_state.show_save_button:
       self.save_button.render_in(self._content_rect)
-    self.alert_renderer.render(self._content_rect)
     self.driver_state_renderer.render(self._content_rect)
 
     # Custom UI extension point - add custom overlays here

@@ -18,7 +18,7 @@ class TestSaveButton(unittest.TestCase):
     self.button = SaveButton()
     self.button.set_save_callback(self._save)
     for p in (patch.object(SaveButton, "_render"), patch.object(rl, "get_time", lambda: self.now),
-              patch.object(ui_state, "show_save_button", True)):
+              patch.object(ui_state, "show_save_button", True), patch.object(ui_state, "show_speed_gauge", False)):
       p.start()
       self.addCleanup(p.stop)
 
@@ -56,6 +56,15 @@ class TestSaveButton(unittest.TestCase):
   def test_touches_elsewhere_reach_the_road(self):
     self.assertFalse(self._frame((900, 500, True, False), (900, 500, False, True)))
     self.assertEqual(0, self.saves)
+
+  def test_moves_down_for_the_speed_gauge(self):
+    for ball, x in ((False, ON_BUTTON[0]), (True, ON_BUTTON[0] - 160)):
+      with patch.object(ui_state, "show_speed_gauge", True), patch.object(ui_state, "show_confidence_ball", ball):
+        self.assertFalse(self._frame((*ON_BUTTON, True, False), (*ON_BUTTON, False, True)))
+        there = (x, ROAD.y + ROAD.height - (96 if ball else 228))
+        self.now += SAVED_TIME
+        self.assertTrue(self._frame((*there, True, False), (*there, False, True)))
+    self.assertEqual(2, self.saves)
 
   def test_dead_under_the_open_settings_panel(self):
     self.button.set_touch_valid_callback(lambda: False)

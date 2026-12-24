@@ -109,6 +109,7 @@ BOOL_SETTINGS = (
   ("ShowLeadIndicator", "Lead marker", False),
   ("EngagementPathColor", "Path color by steer", False),
   ("WideCameraLowSpeed", "Wide cam low speed", False),
+  ("ShowSpeedGauge", "Speed gauge", False),
   ("ShowTurnSignals", "Turn arrows", False),
   ("ShowStockBrake", "Brake bar", False),
   ("ShowBlindSpot", "Blind spot bars", False),
@@ -161,7 +162,7 @@ DRIVING_PARAMS = (
 DISPLAY_PARAMS = (
   # the three that decide how bright the screen is, kept together
   "BrightnessLevel", "OnroadDimTimer", "OnroadDimLevel",
-  "ShowTurnSignals", "ShowStockBrake", "ShowBlindSpot", "ShowBlindSpotGlow", "ShowBorderGlow",
+  "ShowSpeedGauge", "ShowTurnSignals", "ShowStockBrake", "ShowBlindSpot", "ShowBlindSpotGlow", "ShowBorderGlow",
   "ShowSteeringOnly", "ShowLeadIndicator", "EngagementPathColor",
   "ShowConfidenceBall", "ShowSteeringArc", "ShowSaveButton", "WideCameraLowSpeed", "ShowHomeStatus",
   "SpeedLimitCamera", "SpeedLimitMaps", "SpeedLimitWarning", "ShowFollowingGap",

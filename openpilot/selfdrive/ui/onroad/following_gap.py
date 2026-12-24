@@ -8,6 +8,7 @@ import time
 
 import raylib_nb as rl
 
+from openpilot.selfdrive.ui.onroad import gauge
 from openpilot.selfdrive.ui.onroad.hud_renderer import COLORS, UI_CONFIG
 from openpilot.selfdrive.ui.onroad.speed_limit_sign import SIGN_WIDTH, SIGN_X, SIGN_Y
 from openpilot.selfdrive.ui.ui_state import ui_state
@@ -70,7 +71,8 @@ class FollowingGap(Widget):
     self._filter = GapFilter()
 
   def render_in(self, road_rect: rl.Rectangle) -> None:
-    self.render(rl.Rectangle(road_rect.x + GAP_X, road_rect.y + SIGN_Y, GAP_WIDTH, GAP_HEIGHT))
+    x, y = (gauge.BESIDE_X, gauge.CENTER_Y - GAP_HEIGHT / 2) if ui_state.show_speed_gauge else (GAP_X, SIGN_Y)
+    self.render(rl.Rectangle(road_rect.x + x, road_rect.y + y, GAP_WIDTH, GAP_HEIGHT))
 
   def _update_state(self) -> None:
     sm = ui_state.sm

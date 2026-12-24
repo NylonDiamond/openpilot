@@ -5,7 +5,8 @@ marks the current one minute segment, and the deleter then keeps that one and th
 the storage fills up. Nothing extra is recorded, so it costs the device nothing.
 
 Parked in the top right corner, above the confidence ball's track and across from the settings
-button in the bottom one, so it is never under the speed, the path or an alert.
+button in the bottom one, so it is never under the speed, the path or an alert. The speed gauge puts
+the driver icon in that corner, so with the gauge on it is next to the settings button.
 """
 
 from collections.abc import Callable
@@ -21,6 +22,10 @@ from openpilot.system.ui.widgets import Widget
 BUTTON_INSET = 104
 # what answers to a tap. wider than the circle, since it is pressed from the driver's seat
 TOUCH_SIZE = 160
+# with the speed gauge on, from the right and the bottom to the middle of the button. clear of the settings
+# button either way: above it, or beside it when the confidence ball has its track there
+ABOVE_SETTINGS = (BUTTON_INSET, 228)
+BESIDE_SETTINGS = (264, 96)
 
 # how long the check mark stays. a second tap in that time would mark the same minute again
 SAVED_TIME = 2.0
@@ -40,9 +45,13 @@ class SaveButton(Widget):
 
   def render_in(self, road_rect: rl.Rectangle) -> None:
     self._consumed_press = False
+    inset, y = BUTTON_INSET, float(BUTTON_INSET)
+    if ui_state.show_speed_gauge:
+      inset, bottom = BESIDE_SETTINGS if ui_state.show_confidence_ball else ABOVE_SETTINGS
+      y = road_rect.height - bottom
     self.render(rl.Rectangle(
-      road_rect.x + road_rect.width - BUTTON_INSET - TOUCH_SIZE / 2,
-      road_rect.y + BUTTON_INSET - TOUCH_SIZE / 2,
+      road_rect.x + road_rect.width - inset - TOUCH_SIZE / 2,
+      road_rect.y + y - TOUCH_SIZE / 2,
       TOUCH_SIZE,
       TOUCH_SIZE,
     ))

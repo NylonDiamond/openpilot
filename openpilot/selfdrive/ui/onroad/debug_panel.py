@@ -17,10 +17,10 @@ from openpilot.system.ui.lib.text_measure import measure_text_cached
 from openpilot.system.ui.widgets import Widget
 
 # everything except what does nothing once the car is moving. the car is only asked for hold and
-# start-stop at the start of a drive. the glows are left out for room: another row and the switches
-# overlap, and the settings menu still has them
+# start-stop at the start of a drive. the glows and the gauge are left out for room: another row and
+# the switches overlap, and the settings menu still has them
 NOT_WHILE_DRIVING = ("ShowHomeStatus", "AutoInstallUpdates", "AutoVehicleHold", "DisableStopStart",
-                     "ShowBlindSpotGlow", "ShowBorderGlow")
+                     "ShowBlindSpotGlow", "ShowBorderGlow", "ShowSpeedGauge")
 PANEL_PARAMS = tuple(p for p in ALL_PARAMS if p not in NOT_WHILE_DRIVING)
 
 # the panel is full width and the screen is short, so settings spread sideways and the row count

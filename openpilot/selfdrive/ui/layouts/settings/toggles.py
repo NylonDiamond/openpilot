@@ -210,6 +210,10 @@ DESCRIPTIONS = {
   "ShowBorderGlow": tr_noop(
     "Make the green border brighter, with a soft glow, while openpilot is engaged."
   ),
+  "ShowSpeedGauge": tr_noop(
+    "Show your speed, the speed limit and your cruise speed together in a gauge at the top left, clear of the rear view mirror. " +
+    "The driver icon moves to the top right. Off brings back the usual layout, with your speed at the top center."
+  ),
   "ShowSteeringOnly": tr_noop(
     "Show a badge under the set speed while openpilot is steering with no stock cruise underneath it. " +
     "This only happens with the steering toggles on. Without the badge the screen looks the same whether or not " +
@@ -372,6 +376,12 @@ class TogglesLayout(Widget):
         lambda: tr("Show Border Glow"),
         DESCRIPTIONS["ShowBorderGlow"],
         "road.png",
+        False,
+      ),
+      "ShowSpeedGauge": (
+        lambda: tr("Show Speed Gauge"),
+        DESCRIPTIONS["ShowSpeedGauge"],
+        "speed_limit.png",
         False,
       ),
       "ShowSteeringOnly": (
