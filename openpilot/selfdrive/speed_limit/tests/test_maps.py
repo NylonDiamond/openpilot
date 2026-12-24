@@ -293,10 +293,12 @@ class TestMapStore(MapTest):
     then = time.time() - age  # noqa: TID251
     os.utime(self.store._dir(area), (then, then))
 
-  def test_refresh_after_a_month_with_new_areas_first(self):
+  def test_refresh_after_a_week_with_new_areas_first(self):
     other = (self.area[0], self.area[1] + 2)
     self.server.put(self.area, self.good)
     self._download()
+    self._age(self.area, 6 * 24 * 3600)
+    self.assertEqual([other], self.store.missing([self.area, other]))
     self._age(self.area, MAX_AGE + 60)
     self.assertEqual([other, self.area], self.store.missing([self.area, other]))
     with patch.object(map_tiles, "system_time_valid", return_value=False):

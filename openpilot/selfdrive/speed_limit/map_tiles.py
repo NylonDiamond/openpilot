@@ -33,7 +33,7 @@ TILE_DEGREES = 0.25
 RADIUS = 160_000.0  # m, how far around the car the map has to reach
 METERS_PER_DEGREE = 111_320.0
 
-MAX_AGE = 30 * 24 * 3600  # s, download an area again after this
+MAX_AGE = 7 * 24 * 3600  # s, download an area again after this. the server has new ones about as often
 KEEP_AGE = 90 * 24 * 3600  # s, how long an area outlives the last time the car was near it
 MIN_FREE_BYTES = 5 * 1024 ** 3
 MAX_TILE_BYTES = 64 * 1024 ** 2  # the biggest today is 8 MB

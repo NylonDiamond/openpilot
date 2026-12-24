@@ -2,7 +2,7 @@
 """The speed limit OpenStreetMap has for the road the car is on. Only runs with the SpeedLimitMaps toggle on.
 
 While driving it matches GPS to the downloaded map twice a second. While parked on a connection that is
-not metered, it downloads the areas around the last position that are missing or a month old.
+not metered, it downloads the areas around the last position that are missing or a week old.
 """
 
 import os

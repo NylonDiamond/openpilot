@@ -184,7 +184,7 @@ DESCRIPTIONS = {
   ),
   "SpeedLimitMaps": tr_noop(
     "Show the speed limit from OpenStreetMap where no sign has been read. " +
-    "The maps around the car, about 100 miles (160 km) each way, download on Wi-Fi while parked and refresh every month. " +
+    "The maps around the car, about 100 miles (160 km) each way, download on Wi-Fi while parked and refresh every week. " +
     "Many small streets have no limit in the map, and some limits are out of date. " +
     "It never changes your speed. Map data by OpenStreetMap contributors."
   ),
