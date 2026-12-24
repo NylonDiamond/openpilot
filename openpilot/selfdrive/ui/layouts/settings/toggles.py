@@ -30,6 +30,9 @@ ONROAD_DIM_TIMERS = (0, 30, 60, 180)
 # the brightness it dims to, as a percentage. 0 is the screen off entirely
 ONROAD_DIM_LEVELS = (0, 10, 25, 50)
 
+# how far over the speed limit the sign turns red, in the units on the screen, -1 is never
+SPEED_LIMIT_WARNINGS = (-1, 0, 5, 10)
+
 # onroad display settings that reclaim parts of the UI the stock build only uses to report
 # longitudinal state. nothing for them to do on a car openpilot drives end to end.
 LATERAL_ONLY_DISPLAY_TOGGLES = ("ShowLeadIndicator", "EngagementPathColor")
@@ -206,6 +209,16 @@ DESCRIPTIONS = {
     "This only happens with the steering toggles on. Without the badge the screen looks the same whether or not " +
     "anything is managing your speed."
   ),
+  "SpeedLimitWarning": tr_noop(
+    "Turn the speed limit sign red when you are this far over it. At 0 it turns red as soon as you are over the limit at all. " +
+    "It goes by the speed on this screen, which can be a little lower than the one on the dashboard. " +
+    "It needs one of the speed limit settings on, makes no sound, and does not slow the car."
+  ),
+  "ShowFollowingGap": tr_noop(
+    "Show how many seconds you are behind the car ahead, above 10 mph (16 km/h). " +
+    "It turns orange under 1.5 seconds and red under 1. " +
+    "The distance is judged from the camera, so take it as close rather than exact. EyeSight keeps its own distance either way."
+  ),
   "ShowHomeStatus": tr_noop(
     "Show the readiness summary beside the SETTINGS title on the home screen: drive count, calibration, and the learned steering delay. " +
     "It shares the title line, so hiding it frees no space on the screen."
@@ -373,6 +386,12 @@ class TogglesLayout(Widget):
         "speed_limit.png",
         False,
       ),
+      "ShowFollowingGap": (
+        lambda: tr("Show Following Gap"),
+        DESCRIPTIONS["ShowFollowingGap"],
+        "chffr_wheel.png",
+        False,
+      ),
       "ShowHomeStatus": (
         lambda: tr("Show Home Screen Status"),
         DESCRIPTIONS["ShowHomeStatus"],
@@ -465,6 +484,17 @@ class TogglesLayout(Widget):
       icon="speed_limit.png",
     )
 
+    speed_limit_warning = self._params.get("SpeedLimitWarning", return_default=True)
+    self._speed_limit_warning_setting = multiple_button_item(
+      lambda: tr("Red Speed Limit Sign"),
+      lambda: tr(DESCRIPTIONS["SpeedLimitWarning"]),
+      buttons=[lambda: tr("Off"), lambda: "0", lambda: "+5", lambda: "+10"],
+      button_width=160,
+      callback=self._set_speed_limit_warning,
+      selected_index=SPEED_LIMIT_WARNINGS.index(speed_limit_warning) if speed_limit_warning in SPEED_LIMIT_WARNINGS else 0,
+      icon="speed_limit.png",
+    )
+
     lane_position = self._params.get("LanePosition", return_default=True)
     self._lane_position_setting = multiple_button_item(
       lambda: tr("Lane Position"),
@@ -517,6 +547,10 @@ class TogglesLayout(Widget):
       if param == "DisengageOnAccelerator":
         self._toggles["LongitudinalPersonality"] = self._long_personality_setting
         self._toggles["InitialCruiseSpeedKph"] = self._initial_cruise_speed
+
+      # with the two settings the sign comes from
+      if param == "SpeedLimitMaps":
+        self._toggles["SpeedLimitWarning"] = self._speed_limit_warning_setting
 
       # keep the curve warning with the other thing that only warns the driver, and group
       # automatic lane change with the other lane related setting
@@ -596,6 +630,9 @@ class TogglesLayout(Widget):
 
   def _set_lane_position(self, button_index: int):
     self._params.put("LanePosition", LANE_POSITION_OFFSETS_CM[button_index], block=True)
+
+  def _set_speed_limit_warning(self, button_index: int):
+    self._params.put("SpeedLimitWarning", SPEED_LIMIT_WARNINGS[button_index], block=True)
 
   def _set_curve_advisory(self, button_index: int):
     self._params.put("CurveAdvisory", CURVE_ADVISORY_LEVELS[button_index], block=True)

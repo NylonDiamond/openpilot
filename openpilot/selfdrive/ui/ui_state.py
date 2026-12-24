@@ -150,6 +150,10 @@ class UIState:
     # where the speed limit on the driving screen may come from. each one also starts what reads it
     self.speed_limit_camera: bool = self.params.get_bool("SpeedLimitCamera")
     self.speed_limit_maps: bool = self.params.get_bool("SpeedLimitMaps")
+    # how far over the limit the sign turns red, in the units on the screen. negative is never
+    self.speed_limit_warning: int = self.params.get("SpeedLimitWarning", return_default=True)
+    # the seconds to the car ahead
+    self.show_following_gap: bool = self.params.get_bool("ShowFollowingGap")
     # how long the driving screen may go untouched before it dims, and how far down
     self.onroad_dim_timer: int = self.params.get("OnroadDimTimer", return_default=True)
     self.onroad_dim_level: int = self.params.get("OnroadDimLevel", return_default=True)
@@ -320,6 +324,8 @@ class UIState:
     self.show_save_button = self.params.get_bool("ShowSaveButton")
     self.speed_limit_camera = self.params.get_bool("SpeedLimitCamera")
     self.speed_limit_maps = self.params.get_bool("SpeedLimitMaps")
+    self.speed_limit_warning = self.params.get("SpeedLimitWarning", return_default=True)
+    self.show_following_gap = self.params.get_bool("ShowFollowingGap")
     self.onroad_dim_timer = self.params.get("OnroadDimTimer", return_default=True)
     self.onroad_dim_level = self.params.get("OnroadDimLevel", return_default=True)
     self.show_home_status = self.params.get_bool("ShowHomeStatus")

@@ -16,7 +16,7 @@ from openpilot.selfdrive.controls.lib.blinker_pause import ANY_SPEED_MPH, BLINKE
 from openpilot.selfdrive.controls.lib.lane_position import LANE_POSITION_OFFSETS_CM
 from openpilot.selfdrive.ui.layouts.settings.toggles import (AUTO_LANE_CHANGE_TIMERS, BLINKER_PAUSE_DELAYS,
                                                              CURVE_ADVISORY_LEVELS, DESCRIPTIONS,
-                                                             ONROAD_DIM_LEVELS, ONROAD_DIM_TIMERS)
+                                                             ONROAD_DIM_LEVELS, ONROAD_DIM_TIMERS, SPEED_LIMIT_WARNINGS)
 from openpilot.selfdrive.ui.ui_state import BRIGHTNESS_LEVELS, device, ui_state
 from openpilot.system.ui.lib.application import FontWeight, MousePos, gui_app
 from openpilot.system.ui.lib.multilang import tr
@@ -118,6 +118,7 @@ BOOL_SETTINGS = (
   ("ShowSaveButton", "Save button", False),
   ("SpeedLimitCamera", "Limit from signs", False),
   ("SpeedLimitMaps", "Limit from maps", False),
+  ("ShowFollowingGap", "Following gap", False),
   ("ShowHomeStatus", "Home status", False),
   ("AutoInstallUpdates", "Auto install", False),
   ("AlwaysOnDM", "Always-on DM", False),
@@ -136,6 +137,7 @@ CHOICE_SETTINGS = (
   ("CurveAdvisory", "Curve warning", CURVE_ADVISORY_LEVELS, ("Off", "Late", "Norm", "Early")),
   ("LanePosition", "Lane position", LANE_POSITION_OFFSETS_CM, ("FL", "L", "C", "R", "FR")),
   ("OnroadDimTimer", "Dim screen", ONROAD_DIM_TIMERS, ("Off", "30s", "1m", "3m")),
+  ("SpeedLimitWarning", "Red over limit", SPEED_LIMIT_WARNINGS, ("Off", "0", "+5", "+10")),
   ("OnroadDimLevel", "Dim to", ONROAD_DIM_LEVELS, ("Dark", "10", "25", "50")),
 )
 
@@ -160,7 +162,7 @@ DISPLAY_PARAMS = (
   "ShowTurnSignals", "ShowStockBrake", "ShowBlindSpot",
   "ShowSteeringOnly", "ShowLeadIndicator", "EngagementPathColor",
   "ShowConfidenceBall", "ShowSteeringArc", "ShowSaveButton", "WideCameraLowSpeed", "ShowHomeStatus",
-  "SpeedLimitCamera", "SpeedLimitMaps",
+  "SpeedLimitCamera", "SpeedLimitMaps", "SpeedLimitWarning", "ShowFollowingGap",
 )
 
 # what is left: the car's own comfort features, and the odds and ends that fit nowhere else
@@ -639,6 +641,10 @@ class SettingsGrid(Widget):
     if "OnroadDimTimer" in self._dropdowns and "OnroadDimLevel" in self._dropdowns:
       dim_timer = ONROAD_DIM_TIMERS[self._dropdowns["OnroadDimTimer"].selected]
       self._dropdowns["OnroadDimLevel"].set_enabled(dim_timer > 0)
+
+    # no sign, nothing to turn red
+    if {"SpeedLimitWarning", "SpeedLimitCamera", "SpeedLimitMaps"} <= self._controls.keys():
+      self._dropdowns["SpeedLimitWarning"].set_enabled(self._toggles["SpeedLimitCamera"].get_state() or self._toggles["SpeedLimitMaps"].get_state())
 
     # a control that goes disabled under an open list would never get the tap that closes it
     if self._open_param is not None and not self._dropdowns[self._open_param].enabled:
