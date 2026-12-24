@@ -59,6 +59,11 @@ class ManagerProcess(ABC):
   should_run: Callable[[bool, Params, car.CarParams], bool]
   proc: Process | None = None
   enabled = True
+  # one that nothing about the driving depends on. if it dies, selfdrived is not told to expect it,
+  # which would otherwise refuse to engage for the rest of the drive. it is also never waited for
+  # while the manager runs, since a manager that goes quiet for a few seconds ends the steering too
+  optional = False
+  stopping_since = 0.0
   name = ""
   shutting_down = False
 
@@ -77,9 +82,14 @@ class ManagerProcess(ABC):
           sig = signal.SIGINT
         self.signal(sig)
         self.shutting_down = True
+        self.stopping_since = time.monotonic()
 
         if not block:
           return None
+      elif self.optional and not block:
+        if retry and time.monotonic() - self.stopping_since > 5:
+          self.signal(signal.SIGKILL)
+        return None
 
       join_process(self.proc, 5)
 
@@ -121,7 +131,7 @@ class ManagerProcess(ABC):
     state.name = self.name
     if self.proc:
       state.running = self.proc.is_alive()
-      state.shouldBeRunning = self.proc is not None and not self.shutting_down
+      state.shouldBeRunning = self.proc is not None and not self.shutting_down and not self.optional
       state.pid = self.proc.pid or 0
       state.exitCode = self.proc.exitcode or 0
     return state
@@ -156,17 +166,18 @@ class NativeProcess(ManagerProcess):
 class PythonProcess(ManagerProcess):
   launcher: Callable[..., None]
 
-  def __init__(self, name, module, should_run, enabled=True):
+  def __init__(self, name, module, should_run, enabled=True, optional=False):
     self.name = name
     self.module = module
     self.should_run = should_run
     self.enabled = enabled
+    self.optional = optional
     self.launcher = launcher
 
   def start(self) -> None:
     # In case we only tried a non blocking stop we need to stop it before restarting
     if self.shutting_down:
-      self.stop()
+      self.stop(block=not self.optional)
 
     if self.proc is not None:
       return
